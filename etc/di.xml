@@ -1,0 +1,82 @@
+<?xml version="1.0"?>
+<config xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="urn:magento:framework:ObjectManager/etc/config.xsd">
+    <type name="Magento\Framework\Console\CommandListInterface">
+        <arguments>
+            <argument name="commands" xsi:type="array">
+                <item name="kramkit_eu_price_coverage" xsi:type="object">KramKit\EuPriceHistory\Console\Coverage</item>
+                <item name="kramkit_eu_price_compare" xsi:type="object">KramKit\EuPriceHistory\Console\Compare</item>
+                <item name="kramkit_eu_price_check" xsi:type="object">KramKit\EuPriceHistory\Console\Check</item>
+                <item name="kramkit_eu_price_import" xsi:type="object">KramKit\EuPriceHistory\Console\Import</item>
+                <item name="kramkit_eu_price_capture" xsi:type="object">KramKit\EuPriceHistory\Console\Capture</item>
+                <item name="kramkit_eu_price_plan" xsi:type="object">KramKit\EuPriceHistory\Console\Plan</item>
+                <item name="kramkit_eu_price_audit" xsi:type="object">KramKit\EuPriceHistory\Console\Audit</item>
+                <item name="kramkit_eu_price_migrate" xsi:type="object">KramKit\EuPriceHistory\Console\Migrate</item>
+                <item name="kramkit_eu_price_monitor" xsi:type="object">KramKit\EuPriceHistory\Console\Monitor</item>
+            </argument>
+        </arguments>
+    </type>
+    <type name="KramKit\EuPriceHistory\Model\Capture\GroupIndex">
+        <arguments>
+            <argument name="sampler" xsi:type="object">KramKit\EuPriceHistory\Model\Sampler\Proxy</argument>
+        </arguments>
+    </type>
+    <type name="KramKit\EuPriceHistory\Model\Capture\Recorder">
+        <arguments>
+            <argument name="cartOffers" xsi:type="object">KramKit\EuPriceHistory\Model\Capture\CartOffers\Proxy</argument>
+        </arguments>
+    </type>
+    <type name="Magento\Customer\Model\ResourceModel\Group">
+        <plugin name="kramkit_eu_group" type="KramKit\EuPriceHistory\Plugin\Capture\Rule" sortOrder="5"/>
+    </type>
+    <type name="Magento\Catalog\Model\ResourceModel\Product">
+        <plugin name="kramkit_eu_capture_product_product" type="KramKit\EuPriceHistory\Plugin\Capture\Product" sortOrder="5"/>
+    </type>
+    <type name="Magento\Catalog\Model\Product\Action">
+        <plugin name="kramkit_eu_capture_action_bulk" type="KramKit\EuPriceHistory\Plugin\Capture\Bulk" sortOrder="5"/>
+    </type>
+    <type name="Magento\CatalogImportExport\Model\Import\Product">
+        <plugin name="kramkit_eu_capture_product_import" type="KramKit\EuPriceHistory\Plugin\Capture\Import" sortOrder="5"/>
+    </type>
+    <type name="Magento\Catalog\Model\Product\Price\BasePriceStorage">
+        <plugin name="kramkit_eu_capture_basepricestorage_priceapi" type="KramKit\EuPriceHistory\Plugin\Capture\PriceApi" sortOrder="5"/>
+    </type>
+    <type name="Magento\Catalog\Model\Product\Price\SpecialPriceStorage">
+        <plugin name="kramkit_eu_capture_specialpricestorage_priceapi" type="KramKit\EuPriceHistory\Plugin\Capture\PriceApi" sortOrder="5"/>
+    </type>
+    <type name="Magento\Catalog\Model\Product\Price\TierPriceStorage">
+        <plugin name="kramkit_eu_capture_tierpricestorage_priceapi" type="KramKit\EuPriceHistory\Plugin\Capture\PriceApi" sortOrder="5"/>
+    </type>
+    <type name="Magento\Indexer\Model\Indexer">
+        <plugin name="kramkit_eu_capture_indexer_publication" type="KramKit\EuPriceHistory\Plugin\Capture\Publication" sortOrder="5"/>
+    </type>
+    <type name="Magento\Framework\Mview\View">
+        <plugin name="kramkit_eu_capture_view_publication" type="KramKit\EuPriceHistory\Plugin\Capture\Publication" sortOrder="5"/>
+    </type>
+    <type name="Magento\Catalog\Model\Indexer\Product\Price">
+        <plugin name="kramkit_eu_capture_price_priceindex" type="KramKit\EuPriceHistory\Plugin\Capture\PriceIndex" sortOrder="5"/>
+    </type>
+    <type name="Magento\CatalogRule\Model\Indexer\IndexBuilder">
+        <plugin name="kramkit_eu_capture_catalogrule_publication" type="KramKit\EuPriceHistory\Plugin\Capture\Publication" sortOrder="5"/>
+    </type>
+    <type name="Magento\Config\Model\ResourceModel\Config">
+        <plugin name="kramkit_eu_capture_config_configuration" type="KramKit\EuPriceHistory\Plugin\Capture\Configuration" sortOrder="5"/>
+    </type>
+    <type name="Magento\CatalogRule\Model\ResourceModel\Rule">
+        <plugin name="kramkit_eu_catalog_rule" type="KramKit\EuPriceHistory\Plugin\Capture\Rule" sortOrder="5"/>
+    </type>
+    <type name="Magento\SalesRule\Model\ResourceModel\Rule">
+        <plugin name="kramkit_eu_cart_rule" type="KramKit\EuPriceHistory\Plugin\Capture\Rule" sortOrder="5"/>
+    </type>
+    <type name="Magento\Catalog\Model\ResourceModel\Product\Action">
+        <plugin name="kramkit_eu_bulk_resource" type="KramKit\EuPriceHistory\Plugin\Capture\Bulk" sortOrder="5"/>
+    </type>
+    <type name="Magento\Config\Model\Config">
+        <plugin name="kramkit_eu_config_change" type="KramKit\EuPriceHistory\Plugin\Capture\AdminConfiguration" sortOrder="5"/>
+    </type>
+    <type name="Magento\Store\Model\ResourceModel\Store">
+        <plugin name="kramkit_eu_store_change" type="KramKit\EuPriceHistory\Plugin\Capture\StoreScope" sortOrder="5"/>
+    </type>
+    <type name="Magento\Store\Model\ResourceModel\Website">
+        <plugin name="kramkit_eu_website_change" type="KramKit\EuPriceHistory\Plugin\Capture\StoreScope" sortOrder="5"/>
+    </type>
+</config>

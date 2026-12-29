@@ -1,0 +1,21 @@
+<?xml version="1.0"?>
+<config xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="urn:magento:framework:Event/etc/events.xsd">
+    <event name="store_save_before">
+        <observer name="kramkit_eu_price_store_save" instance="KramKit\EuPriceHistory\Observer\Capture\ScopeChange"/>
+    </event>
+    <event name="store_save_commit_after">
+        <observer name="kramkit_eu_price_store_commit" instance="KramKit\EuPriceHistory\Observer\Capture\ScopeChange"/>
+    </event>
+    <event name="store_delete_before">
+        <observer name="kramkit_eu_price_store_delete" instance="KramKit\EuPriceHistory\Observer\Capture\ScopeChange"/>
+    </event>
+    <event name="website_save_before">
+        <observer name="kramkit_eu_price_website_save" instance="KramKit\EuPriceHistory\Observer\Capture\ScopeChange"/>
+    </event>
+    <event name="website_save_commit_after">
+        <observer name="kramkit_eu_price_website_commit" instance="KramKit\EuPriceHistory\Observer\Capture\ScopeChange"/>
+    </event>
+    <event name="website_delete_before">
+        <observer name="kramkit_eu_price_website_delete" instance="KramKit\EuPriceHistory\Observer\Capture\ScopeChange"/>
+    </event>
+</config>

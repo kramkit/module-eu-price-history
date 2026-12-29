@@ -1,0 +1,12 @@
+<?xml version="1.0"?>
+<page xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="urn:magento:framework:View/Layout/etc/page_configuration.xsd">
+    <head>
+        <css src="KramKit_EuPriceHistory::css/comparison.css"/>
+        <css src="KramKit_EuPriceHistory::css/coverage.css"/>
+    </head>
+    <body>
+        <referenceContainer name="content">
+            <block class="KramKit\EuPriceHistory\Block\Adminhtml\Compare" name="kramkit.price.coverage" template="KramKit_EuPriceHistory::coverage.phtml"/>
+        </referenceContainer>
+    </body>
+</page>

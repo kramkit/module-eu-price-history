@@ -1,0 +1,6 @@
+<?xml version="1.0"?>
+<config xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="urn:magento:module:Magento_Backend:etc/menu.xsd">
+    <menu>
+        <add id="KramKit_EuPriceHistory::check" title="EU Price History" translate="title" module="KramKit_EuPriceHistory" sortOrder="88" parent="Magento_Catalog::inventory" action="kramkit_price_history/check/index" resource="KramKit_EuPriceHistory::check"/>
+    </menu>
+</config>

@@ -1,0 +1,19 @@
+<?xml version="1.0"?>
+<page xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="urn:magento:framework:View/Layout/etc/page_configuration.xsd">
+    <head>
+        <css src="KramKit_EuPriceHistory::css/review.css"/>
+    </head>
+    <body>
+        <referenceContainer name="content">
+            <block class="KramKit\EuPriceHistory\Block\Adminhtml\Check" name="kramkit.price.history" template="KramKit_EuPriceHistory::check.phtml">
+                <block class="Magento\Backend\Block\Template" name="kramkit.price.check.evidence" as="evidence" template="KramKit_EuPriceHistory::evidence.phtml">
+                    <block class="Magento\Backend\Block\Template" name="kramkit.price.correction" as="correction" template="KramKit_EuPriceHistory::correction.phtml"/>
+                </block>
+                <block class="Magento\Backend\Block\Template" name="kramkit.price.guidance" as="guidance" template="KramKit_EuPriceHistory::guidance.phtml"/>
+                <block class="Magento\Backend\Block\Template" name="kramkit.price.operations" as="operations" template="KramKit_EuPriceHistory::operations.phtml">
+                    <block class="Magento\Backend\Block\Template" name="kramkit.price.frozen.evidence" as="evidence" template="KramKit_EuPriceHistory::evidence.phtml"/>
+                </block>
+            </block>
+        </referenceContainer>
+    </body>
+</page>

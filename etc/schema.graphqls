@@ -1,0 +1,44 @@
+type Query {
+    kramkit_price_history(offers: [KramKitPriceHistoryInput!]!): [KramKitPriceHistoryOffer]!
+        @resolver(class: "KramKit\\EuPriceHistory\\Model\\Resolver\\PriceHistory")
+        @cache(cacheable: false)
+        @doc(description: "Current guest price reduction evidence in request order. An unavailable or unverified offer is null.")
+}
+
+input KramKitPriceHistoryInput {
+    product_id: Int! @doc(description: "Public Magento product entity ID.")
+    quantity: Int = 1 @doc(description: "Quantity of this item. Approved offer evidence is scoped to one.")
+    attributes: [KramKitPriceHistoryAttribute!]
+    grouped_item_id: Int
+    bundle: [KramKitPriceHistoryBundleSelection!]
+}
+
+input KramKitPriceHistoryAttribute {
+    attribute_id: Int!
+    value_id: Int!
+}
+
+input KramKitPriceHistoryBundleSelection {
+    option_id: Int!
+    selection_id: Int!
+    quantity: Int @doc(description: "Component quantity. Omit to use the selection default.")
+}
+
+type KramKitPriceHistoryOffer {
+    product_id: Int!
+    sku: String!
+    currency: String!
+    offer_price: String! @doc(description: "Exact decimal gross payable price.")
+    prior_price: String!
+    saving: String!
+    saving_percent: String! @doc(description: "Saving percentage rounded down to two decimal places.")
+    window_start: String!
+    reduction_start: String!
+    expires_at: String!
+    lookback_days: Int
+    reference_rule: String!
+    selection: String!
+    unit: String
+    unit_prior_price: String
+    unit_offer_price: String
+}

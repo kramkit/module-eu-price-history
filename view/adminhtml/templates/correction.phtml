@@ -1,0 +1,22 @@
+<?php
+/** @var \Magento\Backend\Block\Template $block */
+/** @var \Magento\Framework\Escaper $escaper */
+$row = $block->getData('row');
+$trail = $row['amendments'] ?? [];
+?>
+<details class="kramkit-history-correction">
+    <summary><?= $escaper->escapeHtml(__('Record correction')) ?></summary>
+    <form method="post" action="<?= $escaper->escapeUrl($block->getUrl('*/*/index')) ?>">
+        <input type="hidden" name="form_key" value="<?= $escaper->escapeHtmlAttr($block->getFormKey()) ?>">
+        <input type="hidden" name="operation" value="correct">
+        <input type="hidden" name="record_id" value="<?= (int)$row['interval_id'] ?>">
+        <input type="hidden" name="revision" value="<?= $trail ? (int)end($trail)['correction_id'] : 0 ?>">
+        <label><?= $escaper->escapeHtml(__('Reviewed price')) ?>
+            <input name="new_price" class="admin__control-text" required>
+        </label>
+        <label><?= $escaper->escapeHtml(__('Source reference')) ?>
+            <input name="source" class="admin__control-text" required>
+        </label>
+        <button type="submit"><?= $escaper->escapeHtml(__('Save correction')) ?></button>
+    </form>
+</details>

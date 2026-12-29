@@ -1,0 +1,146 @@
+{
+    "kramkit_eu_price_interval": {
+        "column": {
+            "interval_id": true,
+            "website_id": true,
+            "store_id": true,
+            "product_id": true,
+            "sku": true,
+            "currency": true,
+            "from_utc": true,
+            "until_utc": true,
+            "gross_price": true,
+            "source": true,
+            "imported_at": true,
+            "country": true,
+            "selection": true,
+            "customer_group_id": true
+        },
+        "constraint": {
+            "PRIMARY": true,
+            "UNQ_188680941BB0B2FAA502F0C56664F36B": true,
+            "UNQ_4DFFC13BDEAC22C330728D4E0FD75C2D": true,
+            "UNQ_1393823B1BDF030F1AA73DED88E682EA": true
+        }
+    },
+    "kramkit_eu_price_sample": {
+        "column": {
+            "customer_group_id": true,
+            "website_id": true,
+            "store_id": true,
+            "product_id": true,
+            "sku": true,
+            "currency": true,
+            "observed_at": true,
+            "indexed_price": true
+        },
+        "index": {
+            "KRAMKIT_EU_PRICE_SAMPLE_OBSERVED_AT": true
+        },
+        "constraint": {
+            "PRIMARY": true
+        }
+    },
+    "kramkit_eu_price_correction": {
+        "column": {
+            "correction_id": true,
+            "interval_id": true,
+            "gross_price": true,
+            "source": true,
+            "reviewer_id": true,
+            "created_at": true
+        },
+        "index": {
+            "KRAMKIT_EU_PRICE_CORRECTION_INTERVAL_ID_CORRECTION_ID": true
+        },
+        "constraint": {
+            "PRIMARY": true
+        }
+    },
+    "kramkit_eu_price_campaign": {
+        "column": {
+            "campaign_id": true,
+            "website_id": true,
+            "store_id": true,
+            "product_id": true,
+            "sku": true,
+            "currency": true,
+            "country": true,
+            "selection": true,
+            "customer_group_id": true,
+            "status": true,
+            "window_start": true,
+            "starts_at": true,
+            "ends_at": true,
+            "snapshot": true,
+            "display_data": true,
+            "fingerprint": true,
+            "author_id": true,
+            "created_at": true,
+            "approver_id": true,
+            "approved_at": true,
+            "closed_at": true,
+            "closed_by": true,
+            "reason": true
+        },
+        "index": {
+            "KRAMKIT_EU_PRICE_CAMPAIGN_STORE_ID_PRODUCT_ID_STATUS_ENDS_AT": true,
+            "KRAMKIT_EU_PRICE_CAMPAIGN_STATUS_CAMPAIGN_ID": true,
+            "KRAMKIT_EU_PRICE_CAMPAIGN_STORE_ID_STATUS_CAMPAIGN_ID": true
+        },
+        "constraint": {
+            "PRIMARY": true
+        }
+    },
+    "kramkit_eu_price_auto_interval": {
+        "column": {
+            "interval_id": true,
+            "store_id": true,
+            "website_id": true,
+            "product_id": true,
+            "sku": true,
+            "currency": true,
+            "country": true,
+            "from_utc": true,
+            "until_utc": true,
+            "seen_at": true,
+            "is_open": true,
+            "gross_price": true,
+            "source": true
+        },
+        "index": {
+            "KRAMKIT_EU_PRICE_AUTO_INTERVAL_STORE_ID_PRODUCT_ID_INTERVAL_ID": true,
+            "KRAMKIT_EU_PRICE_AUTO_INTERVAL_STORE_ID_PRODUCT_ID_FROM_UTC": true,
+            "KRAMKIT_EU_PRICE_AUTO_INTERVAL_SEEN_AT": true,
+            "KRAMKIT_EU_PRICE_AUTO_INTERVAL_STORE_ID_IS_OPEN_PRODUCT_ID": true
+        },
+        "constraint": {
+            "PRIMARY": true
+        }
+    },
+    "kramkit_eu_price_capture_state": {
+        "column": {
+            "store_id": true,
+            "status": true,
+            "reason": true,
+            "attempted_at": true,
+            "reconciled_at": true,
+            "products_seen": true,
+            "products_eligible": true
+        },
+        "constraint": {
+            "PRIMARY": true
+        }
+    },
+    "kramkit_eu_price_checkpoint": {
+        "column": {
+            "store_id": true,
+            "block_id": true,
+            "verified_at": true,
+            "fingerprint": true
+        },
+        "constraint": {
+            "PRIMARY": true
+        }
+    }
+}

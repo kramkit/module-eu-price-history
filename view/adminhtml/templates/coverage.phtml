@@ -1,0 +1,145 @@
+<?php
+/** @var \KramKit\EuPriceHistory\Block\Adminhtml\Compare $block */
+/** @var \Magento\Framework\Escaper $escaper */
+$values = $block->getData('values') ?? ['groups' => ['0'], 'store' => '', 'skus' => '', 'attention' => true];
+$report = $block->getData('report');
+$action = $block->getUrl('*/*/index', ['_fragment' => 'coverage-results']);
+$labels = [
+    'current' => __('Matches today'),
+    'increased' => __('Price increased'),
+    'decreased' => __('Price decreased'),
+    'no_readings' => __('No readings'),
+    'not_seen_today' => __('No reading today'),
+    'index_pending' => __('Index pending'),
+    'price_unavailable' => __('No current price'),
+    'sku_unavailable' => __('Check SKU or product type'),
+];
+$headers = [
+    __('SKU'), __('Customer group'), __('Index now'), __('Last reading'), __('Latest in UTC'),
+    __('Low'), __('High'), __('Count'), __('Status'), __('Action'),
+];
+?>
+<div class="kk-comparison kk-coverage">
+    <a class="kk-compare-back" href="<?= $escaper->escapeUrl($block->getUrl('kramkit_price_history/check/index')) ?>">
+        <?= $escaper->escapeHtml(__('Back to EU Price History')) ?>
+    </a>
+    <form method="post" action="<?= $escaper->escapeUrl($action) ?>">
+        <input type="hidden" name="form_key" value="<?= $escaper->escapeHtmlAttr($block->getFormKey()) ?>">
+        <fieldset class="kk-compare-form">
+            <legend><?= $escaper->escapeHtml(__('Check catalog prices against recent readings')) ?></legend>
+            <p><?= $escaper->escapeHtml(__(
+                'Find price changes and missing observations. Use Compare to verify the payable amount and prior price.'
+            )) ?></p>
+            <div class="kk-compare-grid">
+                <label><?= $escaper->escapeHtml(__('Store view')) ?>
+                    <select class="admin__control-select" name="scope_code" required>
+                        <?php foreach ($block->options() as $code => $title): ?>
+                            <option value="<?= $escaper->escapeHtmlAttr($code) ?>"
+                                <?= $values['store'] === (string)$code ? 'selected' : '' ?>>
+                                <?= $escaper->escapeHtml($title) ?>
+                            </option>
+                        <?php endforeach; ?>
+                    </select>
+                </label>
+                <label><?= $escaper->escapeHtml(__('Simple or child SKUs (optional)')) ?>
+                    <textarea class="admin__control-textarea" name="skus" rows="4"
+                    ><?= $escaper->escapeHtml($values['skus']) ?></textarea>
+                    <small><?= $escaper->escapeHtml(__(
+                        'One per line, up to 100. Leave blank to browse the website catalog in pages of 100.'
+                    )) ?></small>
+                </label>
+            </div>
+            <fieldset class="kk-compare-groups">
+                <legend><?= $escaper->escapeHtml(__('Customer groups (choose up to six)')) ?></legend>
+                <?php foreach ($block->customerGroups() as $id => $name): ?>
+                    <label>
+                        <input type="checkbox" name="groups[]" value="<?= (int)$id ?>"
+                               <?= in_array((string)$id, $values['groups'], true) ? 'checked' : '' ?>>
+                        <?= $escaper->escapeHtml($block->groupLabel((int)$id)) ?>
+                    </label>
+                <?php endforeach; ?>
+            </fieldset>
+            <label class="kk-coverage-filter">
+                <input type="checkbox" name="attention" value="1" <?= $values['attention'] ? 'checked' : '' ?>>
+                <?= $escaper->escapeHtml(__('Only show rows that need attention')) ?>
+            </label>
+            <button class="action-primary" type="submit"><?= $escaper->escapeHtml(__('Check coverage')) ?></button>
+        </fieldset>
+    </form>
+    <?php if ($report): ?>
+        <section id="coverage-results" aria-labelledby="coverage-title">
+            <h2 id="coverage-title"><?= $escaper->escapeHtml(__(
+                '%1 products · %2 checks · %3 need attention',
+                $report['products'],
+                array_sum($report['counts']),
+                $report['attention']
+            )) ?></h2>
+            <p><?= $escaper->escapeHtml(__(
+                'Page totals. %1 index prices from %2 through %3 UTC. These readings exclude cart discounts.',
+                $report['currency'],
+                $report['from_utc'],
+                $report['as_of_utc']
+            )) ?></p>
+            <ul class="kk-coverage-summary">
+                <?php foreach ($report['counts'] as $status => $count): ?>
+                    <li><?= $escaper->escapeHtml($labels[$status]) ?> <strong><?= (int)$count ?></strong></li>
+                <?php endforeach; ?>
+            </ul>
+            <?php if (!$report['rows']): ?>
+                <p><?= $escaper->escapeHtml(__('No matching rows on this page.')) ?></p>
+            <?php else: ?>
+                <div class="kk-compare-scroll" tabindex="0" role="region" aria-labelledby="coverage-title">
+                    <table class="data-grid">
+                        <thead>
+                        <tr>
+                            <?php foreach ($headers as $header): ?>
+                                <th class="data-grid-th" scope="col"><?= $escaper->escapeHtml($header) ?></th>
+                            <?php endforeach; ?>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        <?php foreach ($report['rows'] as $row): ?>
+                            <tr>
+                                <td><?= $escaper->escapeHtml($row['sku']) ?></td>
+                                <td><?= $escaper->escapeHtml($block->groupLabel($row['customer_group_id'])) ?></td>
+                                <?php foreach (['indexed_price', 'last_price'] as $field): ?>
+                                    <td class="kk-amount"><?= $escaper->escapeHtml($block->amount($row[$field])) ?></td>
+                                <?php endforeach; ?>
+                                <td><?= $escaper->escapeHtml($row['last_at'] ?? '—') ?></td>
+                                <?php foreach (['low', 'high'] as $field): ?>
+                                    <td class="kk-amount"><?= $escaper->escapeHtml($block->amount($row[$field])) ?></td>
+                                <?php endforeach; ?>
+                                <td class="kk-amount"><?= (int)$row['readings'] ?></td>
+                                <td><strong><?= $escaper->escapeHtml($labels[$row['status']]) ?></strong></td>
+                                <td>
+                                    <?php if ($row['product_id']): ?>
+                                        <?php $url = $block->getUrl('kramkit_price_history/compare/index', [
+                                            'product_id' => $row['product_id'], 'store' => $report['store_id'],
+                                            'group_id' => $row['customer_group_id'],
+                                        ]); ?>
+                                        <a href="<?= $escaper->escapeUrl($url) ?>" target="_blank" rel="noopener">
+                                            <?= $escaper->escapeHtml(__('Compare')) ?>
+                                        </a>
+                                    <?php endif; ?>
+                                </td>
+                            </tr>
+                        <?php endforeach; ?>
+                        </tbody>
+                    </table>
+                </div>
+            <?php endif; ?>
+            <?php if ($report['next_after_id'] !== null): ?>
+                <form method="post" action="<?= $escaper->escapeUrl($action) ?>">
+                    <input type="hidden" name="form_key" value="<?= $escaper->escapeHtmlAttr($block->getFormKey()) ?>">
+                    <input type="hidden" name="scope_code" value="<?= $escaper->escapeHtmlAttr($values['store']) ?>">
+                    <input type="hidden" name="after" value="<?= (int)$report['next_after_id'] ?>">
+                    <input type="hidden" name="attention" value="<?= (int)$values['attention'] ?>">
+                    <?php foreach ($values['groups'] as $group): ?>
+                        <input type="hidden" name="groups[]" value="<?= (int)$group ?>">
+                    <?php endforeach; ?>
+                    <button type="submit"><?= $escaper->escapeHtml(__('Next products')) ?></button>
+                </form>
+            <?php endif; ?>
+        </section>
+    <?php endif; ?>
+</div>

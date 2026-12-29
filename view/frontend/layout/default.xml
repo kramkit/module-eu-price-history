@@ -1,0 +1,18 @@
+<?xml version="1.0"?>
+<page xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="urn:magento:framework:View/Layout/etc/page_configuration.xsd">
+    <head>
+        <css src="KramKit_EuPriceHistory::css/price-history.css"/>
+    </head>
+    <body>
+        <referenceContainer name="before.body.end">
+            <block class="KramKit\EuPriceHistory\Block\Surface\Runtime" name="kramkit.eu.price.history.runtime"
+                   template="KramKit_EuPriceHistory::offer/runtime.phtml"
+                   ifconfig="kramkit_eu_price_history/general/display">
+                <block class="Magento\Framework\View\Element\Template"
+                       name="kramkit.eu.price.history.listing.chart" as="listing_chart"
+                       template="KramKit_EuPriceHistory::offer/chart.phtml"
+                       ifconfig="kramkit_eu_price_history/general/listing_chart"/>
+            </block>
+        </referenceContainer>
+    </body>
+</page>

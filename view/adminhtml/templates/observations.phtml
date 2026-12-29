@@ -1,0 +1,70 @@
+<?php
+/** @var \Magento\Backend\Block\Template $block */
+/** @var \Magento\Framework\Escaper $escaper */
+/** @var \KramKit\EuPriceHistory\Block\Adminhtml\Compare $parent */
+$parent = $block->getParentBlock();
+$data = $block->getData('points');
+$plot = $parent->plot($data);
+$headings = [__('Latest in UTC'), __('Low'), __('High'), __('Count')];
+?>
+<section aria-labelledby="kk-observations-title">
+    <h2 id="kk-observations-title">
+        <?= $escaper->escapeHtml(__('Price index observations · %1', $data['currency'])) ?>
+    </h2>
+    <p><?= $escaper->escapeHtml(__(
+        '%1 to %2 UTC. A dot marks the daily low and a vertical line reaches the daily high. '
+        . 'All groups share one scale. Blank dates have no readings. Cart discounts are excluded.',
+        $data['from'],
+        $data['through']
+    )) ?></p>
+    <div class="kk-observation-grid">
+        <?php foreach ($data['series'] as $id => $points): ?>
+            <article>
+                <h3><?= $escaper->escapeHtml($parent->groupLabel((int)$id)) ?></h3>
+                <?php if (!$points): ?>
+                    <p><?= $escaper->escapeHtml(__('No index readings in this period.')) ?></p>
+                <?php else: ?>
+                    <?php [$low, $high] = $parent->range($points); ?>
+                    <p><?= $escaper->escapeHtml(__(
+                        'Low %1 · High %2 · %3 readings',
+                        $parent->amount($low),
+                        $parent->amount($high),
+                        array_sum(array_column($points, 'points'))
+                    )) ?></p>
+                    <svg viewBox="0 0 300 80" aria-hidden="true" focusable="false">
+                        <?php foreach ($plot[$id] as $dot): ?>
+                            <line x1="<?= (int)$dot['x'] ?>" x2="<?= (int)$dot['x'] ?>"
+                                  y1="<?= (int)$dot['top'] ?>" y2="<?= (int)$dot['bottom'] ?>" />
+                            <circle cx="<?= (int)$dot['x'] ?>" cy="<?= (int)$dot['bottom'] ?>" r="3" />
+                        <?php endforeach; ?>
+                    </svg>
+                    <details>
+                        <summary><?= $escaper->escapeHtml(__('View daily readings')) ?></summary>
+                        <table class="data-grid">
+                            <thead>
+                            <tr>
+                                <?php foreach ($headings as $heading): ?>
+                                    <th class="data-grid-th" scope="col"><?= $escaper->escapeHtml($heading) ?></th>
+                                <?php endforeach; ?>
+                            </tr>
+                            </thead>
+                            <tbody>
+                                <?php foreach ($points as $point): ?>
+                                    <tr>
+                                        <td><?= $escaper->escapeHtml($point['last']) ?></td>
+                                        <td><?= $escaper->escapeHtml($parent->amount($point['low'])) ?></td>
+                                        <td><?= $escaper->escapeHtml($parent->amount($point['high'])) ?></td>
+                                        <td><?= (int)$point['points'] ?></td>
+                                    </tr>
+                                <?php endforeach; ?>
+                            </tbody>
+                        </table>
+                    </details>
+                <?php endif; ?>
+            </article>
+        <?php endforeach; ?>
+    </div>
+    <p><?= $escaper->escapeHtml(__(
+        'These readings can miss changes between scans. Only verified selling intervals can support a campaign.'
+    )) ?></p>
+</section>

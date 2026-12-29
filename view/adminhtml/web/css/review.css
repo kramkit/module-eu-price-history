@@ -1,0 +1,152 @@
+.kramkit-price-history {
+    margin: 2rem 0 3rem;
+}
+
+.kramkit-price-history h3,
+.kramkit-review-guidance h3 {
+    margin: 0 0 .75rem;
+}
+
+.kramkit-history-chart,
+.kramkit-review-guidance,
+.kramkit-history-reference {
+    background: #f6f8fa;
+    border: 1px solid #d0d8df;
+    border-radius: .4rem;
+    margin: 1.25rem 0;
+    padding: 1.5rem;
+}
+
+.kramkit-history-reference {
+    background: #fff5e7;
+    border-color: #e9c68f;
+    border-inline-start: .4rem solid #a54f05;
+}
+
+.kramkit-history-reference strong,
+.kramkit-history-reference span,
+.kramkit-history-note {
+    display: block;
+    overflow-wrap: anywhere;
+}
+
+.kramkit-review-guidance ul {
+    margin: .8rem 0;
+    padding-inline-start: 2rem;
+}
+
+.kramkit-review-guidance p:last-child {
+    margin-bottom: 0;
+}
+
+.kramkit-history-chart canvas:not([hidden]) {
+    display: block;
+    height: 22rem;
+    margin: 0 0 1rem;
+    max-width: 100%;
+    width: 100%;
+}
+
+.kramkit-history-chart figcaption > p {
+    color: #414b58;
+    margin: .5rem 0 0;
+}
+
+.kramkit-history-legend,
+.kramkit-history-pages {
+    align-items: center;
+    display: flex;
+    flex-wrap: wrap;
+    gap: .7rem 1.5rem;
+    margin: 1rem 0 0;
+}
+
+.kramkit-history-legend {
+    list-style: none;
+    padding: 0;
+}
+
+.kramkit-history-key {
+    background: #205d94;
+    border-radius: .2rem;
+    display: inline-block;
+    height: .45rem;
+    margin-inline-end: .3rem;
+    vertical-align: middle;
+    width: 1.6rem;
+}
+
+.kramkit-history-key--automatic {
+    background: repeating-linear-gradient(90deg, #167466 0, #167466 7px, transparent 7px, transparent 10px);
+}
+
+.kramkit-history-key--corrected {
+    background: repeating-linear-gradient(90deg, #764492 0, #764492 3px, transparent 3px, transparent 5px);
+}
+
+.kramkit-history-key--mixed {
+    background: #4b5261;
+}
+
+.kramkit-history-key--gap {
+    background: repeating-linear-gradient(135deg, #87929e 0, #87929e 1px, #e3e6ea 1px, #e3e6ea 4px);
+    height: 1rem;
+}
+
+.kramkit-history-key--reference {
+    background: #a54f05;
+    border: 1px solid #fff;
+    height: .75rem;
+    outline: 1px solid #a54f05;
+}
+
+.kramkit-history-table {
+    overflow-x: auto;
+}
+
+.kramkit-history-caption {
+    font-weight: 600;
+    margin: 0;
+    padding: .9rem 0;
+    text-align: start;
+}
+
+.kramkit-history-date {
+    white-space: nowrap;
+}
+
+.kramkit-history-note {
+    color: #414b58;
+}
+
+.data-grid .kramkit-history-limiting > td {
+    background: #fff5e7;
+}
+
+.data-grid .kramkit-history-gap {
+    background: #edf0f3;
+}
+
+.kramkit-history-badge {
+    background: #f5dcb6;
+    border-radius: .2rem;
+    color: #663000;
+    display: inline-block;
+    margin-inline-start: .4rem;
+    padding: 0 .4rem;
+}
+
+.kramkit-history-correction {
+    min-width: 16rem;
+}
+
+.kramkit-history-correction label,
+.kramkit-history-correction input,
+.kramkit-history-correction button {
+    display: block;
+    margin-top: .5rem;
+}
+
+.kramkit-history-correction input {
+    width: 100%;
+}
