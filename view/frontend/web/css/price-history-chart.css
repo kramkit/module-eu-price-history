@@ -1,0 +1,234 @@
+.kramkit-price-chart {
+    border: 1px solid currentColor;
+    border-color: color-mix(in srgb, currentColor 30%, transparent);
+    border-radius: .5em;
+    box-sizing: border-box;
+    font-size: .95em;
+    font-weight: normal;
+    line-height: 1.5;
+    margin-block: .75em;
+    max-inline-size: 40em;
+    min-inline-size: 0;
+    white-space: normal;
+}
+.kramkit-price-chart > summary {
+    font-weight: 600;
+    padding: .7em .85em;
+}
+.kramkit-price-chart summary {
+    cursor: pointer;
+    display: list-item;
+}
+.kramkit-price-chart summary:focus-visible {
+    outline: 2px solid currentColor;
+    outline-offset: 2px;
+}
+.kramkit-price-chart__body {
+    padding: 0 .85em .85em;
+}
+.kramkit-price-chart__status {
+    margin: 0;
+    padding: 0 .85em .85em;
+}
+.kramkit-price-chart__visual {
+    align-items: stretch;
+    direction: ltr;
+    display: grid;
+    gap: .35em .55em;
+    grid-template-columns: max-content minmax(0, 1fr);
+}
+.kramkit-price-chart__heading {
+    grid-column: 1 / -1;
+    text-align: match-parent;
+}
+.kramkit-price-chart__scale,
+.kramkit-price-chart__dates {
+    display: flex;
+    font-size: .85em;
+    font-variant-numeric: tabular-nums;
+    justify-content: space-between;
+}
+.kramkit-price-chart__scale {
+    flex-direction: column;
+    grid-column: 1;
+    text-align: right;
+}
+.kramkit-price-chart--flat .kramkit-price-chart__scale {
+    justify-content: center;
+}
+.kramkit-price-chart__visual svg {
+    display: block;
+    grid-column: 2;
+    cursor: crosshair;
+    height: clamp(6.5em, 19vw, 9em);
+    overflow: visible;
+    width: 100%;
+}
+.kramkit-price-chart__grid,
+.kramkit-price-chart__line {
+    fill: none;
+    stroke: currentColor;
+    vector-effect: non-scaling-stroke;
+}
+.kramkit-price-chart__grid {
+    opacity: .3;
+    stroke-dasharray: 3 3;
+}
+.kramkit-price-chart__line {
+    stroke-linejoin: round;
+    stroke-width: 2;
+}
+.kramkit-price-chart__marker {
+    fill: none;
+    stroke: currentColor;
+    stroke-linecap: round;
+    stroke-width: 8;
+    vector-effect: non-scaling-stroke;
+}
+.kramkit-price-chart__band {
+    fill: currentColor;
+    opacity: .09;
+}
+.kramkit-price-chart__inspector {
+    background: color-mix(in srgb, currentColor 5%, transparent);
+    border-inline-start: .25em solid currentColor;
+    border-radius: .2em;
+    margin-block-start: .85em;
+    padding: .7em .8em;
+}
+.kramkit-price-chart [hidden] {
+    display: none !important;
+}
+.kramkit-price-chart__navigation {
+    align-items: center;
+    display: flex;
+    float: inline-end;
+    font-variant-numeric: tabular-nums;
+    gap: .55em;
+    margin: 0 0 .4em .55em;
+}
+.kramkit-price-chart__navigation button {
+    background: transparent;
+    border: 1px solid currentColor;
+    border-radius: .35em;
+    box-shadow: none;
+    color: inherit;
+    cursor: pointer;
+    font-size: 1.35em;
+    height: 2em;
+    line-height: 1;
+    padding: 0;
+    width: 2em;
+}
+.kramkit-price-chart__navigation button[aria-disabled="true"] {
+    cursor: default;
+    opacity: .45;
+}
+.kramkit-price-chart__navigation button:focus-visible {
+    outline: 2px solid currentColor;
+    outline-offset: 2px;
+}
+.kramkit-price-chart__minimum {
+    overflow-wrap: anywhere;
+    font-variant-numeric: tabular-nums;
+}
+.kramkit-price-chart__minimum bdi {
+    font-weight: 600;
+    margin-inline-start: .3em;
+}
+.kramkit-price-chart__minimum div {
+    clear: both;
+    font-size: .95em;
+}
+.kramkit-price-chart__dates {
+    gap: .5em;
+    grid-column: 2;
+}
+.kramkit-price-chart__dates time:last-child {
+    text-align: end;
+}
+.kramkit-price-chart__periods {
+    border-block-start: 1px solid #9b9b9b;
+    margin-block-start: .65em;
+    padding-block-start: .65em;
+}
+.kramkit-price-chart__periods {
+    overflow-x: auto;
+}
+.kramkit-price-chart__periods tr[aria-current="true"] {
+    background: color-mix(in srgb, currentColor 8%, transparent);
+    font-weight: 600;
+}
+.kramkit-price-chart__periods table {
+    font-size: .9em;
+    margin-block-start: .65em;
+    width: 100%;
+}
+.kramkit-price-chart__periods caption {
+    position: static;
+    display: table-caption;
+    height: auto;
+    padding: .3em 0;
+    text-align: start;
+    width: auto;
+}
+.kramkit-price-chart__periods th,
+.kramkit-price-chart__periods td {
+    border-block-end: 1px solid #9b9b9b;
+    overflow-wrap: anywhere;
+    padding: .4em .25em;
+    text-align: start;
+    vertical-align: top;
+}
+.kramkit-price-chart__periods :is(th, td):last-child {
+    text-align: end;
+    white-space: nowrap;
+}
+.kramkit-price-chart--listing {
+    margin-block: .5em;
+    max-inline-size: 100%;
+}
+.kramkit-price-chart--listing > summary {
+    overflow-wrap: anywhere;
+    text-align: start;
+}
+.kramkit-price-chart--listing .kramkit-price-chart__visual {
+    grid-template-columns: minmax(0, auto) minmax(0, 1fr);
+    overflow-wrap: anywhere;
+}
+.kramkit-price-chart--listing .kramkit-price-chart__visual svg {
+    height: 6em;
+}
+.kramkit-price-chart--listing .kramkit-price-chart__dates {
+    flex-wrap: wrap;
+    grid-column: 1 / -1;
+}
+.kramkit-price-chart--listing .kramkit-price-chart__inspector {
+    container-type: inline-size;
+    padding-inline: .4em;
+    text-align: start;
+}
+.kramkit-price-chart--listing .kramkit-price-chart__navigation {
+    display: grid;
+    float: none;
+    gap: .2em;
+    grid-template-columns: 44px minmax(0, 1fr) 44px;
+    margin-inline: 0;
+    text-align: center;
+}
+.kramkit-price-chart--listing [data-chart-counter] {
+    overflow-wrap: anywhere;
+}
+@container (max-width: 132px) {
+    .kramkit-price-chart--listing [data-chart-counter] {
+        grid-column: 1 / -1;
+        grid-row: 1;
+    }
+    .kramkit-price-chart--listing [data-chart-next] {
+        grid-column: 3;
+    }
+}
+.kramkit-price-chart--listing .kramkit-price-chart__navigation button {
+    min-block-size: 44px;
+    min-inline-size: 44px;
+}

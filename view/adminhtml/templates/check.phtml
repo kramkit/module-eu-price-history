@@ -1,0 +1,218 @@
+<?php
+/** @var \KramKit\EuPriceHistory\Block\Adminhtml\Check $block */
+/** @var \Magento\Framework\Escaper $escaper */
+$values = $block->getData('values') ?? [];
+$report = $block->getData('report');
+$groups = $block->customerGroups();
+$selectedGroup = (string)($values['customer_group_id'] ?? 0);
+$fields = [
+    'sku' => __('Product or Child SKU'),
+    'start' => __('Reduction Start (UTC)'),
+    'offer' => __('Proposed Gross Unit Price'),
+    'claim' => __('Advertised Discount (%) — Optional'),
+    'end' => __('Campaign End (UTC, for submission)'),
+];
+?>
+<div class="page-actions-buttons">
+    <a class="action-default" href="<?= $escaper->escapeUrl($block->getUrl('kramkit_price_history/coverage/index')) ?>">
+        <?= $escaper->escapeHtml(__('Catalog price coverage')) ?>
+    </a>
+    <a class="action-default" href="<?= $escaper->escapeUrl($block->getUrl('kramkit_price_history/compare/index')) ?>">
+        <?= $escaper->escapeHtml(__('Compare group prices')) ?>
+    </a>
+</div>
+<form id="kramkit-price-check" method="post"
+      action="<?= $escaper->escapeUrl($block->getUrl('*/*/index', ['_fragment' => 'checked-evidence'])) ?>">
+    <input type="hidden" name="form_key" value="<?= $escaper->escapeHtmlAttr($block->getFormKey()) ?>">
+    <fieldset class="admin__fieldset">
+        <legend class="admin__legend"><?= $escaper->escapeHtml(__('Check a price reduction')) ?></legend>
+        <div class="admin__field">
+            <label for="scope_code" class="admin__field-label"><?= $escaper->escapeHtml(__('Store View')) ?></label>
+            <div class="admin__field-control">
+                <select class="admin__control-select" name="scope_code" id="scope_code" required>
+                    <?php foreach ($block->options() as $code => $label): ?>
+                        <option value="<?= $escaper->escapeHtmlAttr($code) ?>"
+                            <?= ($values['scope_code'] ?? '') === (string)$code ? 'selected' : '' ?>>
+                            <?= $escaper->escapeHtml($label) ?>
+                        </option>
+                    <?php endforeach; ?>
+                </select>
+            </div>
+        </div>
+        <div class="admin__field">
+            <label class="admin__field-label" for="customer_group_id">
+                <?= $escaper->escapeHtml(__('Customer Group')) ?>
+            </label>
+            <div class="admin__field-control">
+                <select class="admin__control-select" id="customer_group_id" name="customer_group_id"
+                        aria-describedby="customer-group-note" required>
+                    <option value="" disabled <?= array_key_exists($selectedGroup, $groups) ? '' : 'selected' ?>>
+                        <?= $escaper->escapeHtml(__('Select a customer group')) ?>
+                    </option>
+                    <?php foreach (array_keys($groups) as $groupId): ?>
+                        <option value="<?= (int)$groupId ?>"
+                            <?= $selectedGroup === (string)$groupId ? 'selected' : '' ?>>
+                            <?= $escaper->escapeHtml($block->groupLabel((int)$groupId)) ?>
+                        </option>
+                    <?php endforeach; ?>
+                </select>
+                <div class="admin__field-note" id="customer-group-note">
+                    <?= $escaper->escapeHtml(__(
+                        'Use the exact simple or child SKU and reviewed history for each signed-in group.'
+                    )) ?>
+                </div>
+            </div>
+        </div>
+        <div class="admin__field">
+            <label class="admin__field-label" for="country"><?= $escaper->escapeHtml(__('Market')) ?></label>
+            <div class="admin__field-control">
+                <select class="admin__control-select" id="country" name="country">
+                    <?php foreach ($block->markets() as $market): ?>
+                        <option value="<?= $escaper->escapeHtmlAttr($market['value']) ?>"
+                            <?= ($values['country'] ?? '') === $market['value'] ? 'selected' : '' ?>>
+                            <?= $escaper->escapeHtml($market['label']) ?>
+                        </option>
+                    <?php endforeach; ?>
+                </select>
+            </div>
+        </div>
+        <?php foreach ($fields as $key => $label): ?>
+            <div class="admin__field">
+                <label class="admin__field-label" for="<?= $escaper->escapeHtmlAttr($key) ?>">
+                    <?= $escaper->escapeHtml($label) ?>
+                </label>
+                <div class="admin__field-control">
+                    <input class="admin__control-text" type="text" name="<?= $escaper->escapeHtmlAttr($key) ?>"
+                           id="<?= $escaper->escapeHtmlAttr($key) ?>"
+                           value="<?= $escaper->escapeHtmlAttr($values[$key] ?? '') ?>"
+                           <?= in_array($key, ['claim', 'end'], true) ? '' : 'required' ?>>
+                    <?php if ($key === 'start'): ?>
+                        <div class="admin__field-note">
+                            <?= $escaper->escapeHtml(__('Use UTC, for example 2026-11-27T09:00:00Z.')) ?>
+                        </div>
+                    <?php endif; ?>
+                </div>
+            </div>
+        <?php endforeach; ?>
+        <details class="admin__field">
+            <summary><?= $escaper->escapeHtml(__('Currency, bundle, public voucher and policy details')) ?></summary>
+            <?php $extra = [
+                'currency' => __('Store currency code (defaults to base currency)'),
+                'selection' => __('Bundle components, e.g. 3=7*1,4=11*2'),
+                'code' => __('Advertised voucher for one eligible cart item'),
+            ]; ?>
+            <?php foreach ($extra as $key => $label): ?>
+                <div class="admin__field">
+                    <label class="admin__field-label" for="<?= $escaper->escapeHtmlAttr($key) ?>">
+                        <?= $escaper->escapeHtml($label) ?>
+                    </label>
+                    <div class="admin__field-control">
+                        <input class="admin__control-text" name="<?= $escaper->escapeHtmlAttr($key) ?>"
+                               id="<?= $escaper->escapeHtmlAttr($key) ?>"
+                               value="<?= $escaper->escapeHtmlAttr($values[$key] ?? '') ?>">
+                    </div>
+                </div>
+            <?php endforeach; ?>
+            <div class="admin__field">
+                <label class="admin__field-label" for="policy_json">
+                    <?= $escaper->escapeHtml(__('Reviewed exception or unit details (JSON)')) ?>
+                </label>
+                <div class="admin__field-control">
+                    <textarea class="admin__control-textarea" id="policy_json" name="policy_json"
+                    ><?= $escaper->escapeHtml($values['policy_json'] ?? '') ?></textarea>
+                </div>
+            </div>
+        </details>
+        <div class="admin__field">
+            <div class="admin__field-control">
+                <button class="action-primary" type="submit">
+                    <?= $escaper->escapeHtml(__('Check reduction')) ?>
+                </button>
+                <?php if ($block->allowed('submit')
+                    && ($report['status'] ?? '') === 'supported'
+                    && !empty($values['country'])
+                ): ?>
+                    <button type="submit" name="operation" value="submit">
+                        <?= $escaper->escapeHtml(__('Submit for independent review')) ?>
+                    </button>
+                <?php endif; ?>
+            </div>
+        </div>
+    </fieldset>
+</form>
+<?php if ($report): ?>
+    <h2 id="checked-evidence"><?= $escaper->escapeHtml(__('Price check result')) ?></h2>
+    <div role="status" class="message <?= $report['status'] === 'supported' ? 'message-success' : 'message-warning' ?>">
+        <?= $escaper->escapeHtml($block->summary($report)) ?>
+    </div>
+    <?php if (isset($report['policy_rule'])): ?>
+        <p><?= $escaper->escapeHtml(__(
+            'Policy %1 · Version %2 · %3',
+            $report['policy_market'],
+            $report['policy_version'],
+            $report['policy_rule']
+        )) ?></p>
+    <?php endif; ?>
+    <p><?= $escaper->escapeHtml(__(
+        '%1 · Proposed gross unit price %2 %3',
+        $report['sku'],
+        $report['offer'],
+        $report['currency']
+    )) ?></p>
+    <p><?= $escaper->escapeHtml(__(
+        'Customer group %1',
+        $block->groupLabel((int)($report['customer_group_id'] ?? 0))
+    )) ?></p>
+    <?php if (isset($report['claimed_percent'])): ?>
+        <p><?= $escaper->escapeHtml(__('Advertised discount %1%', $report['claimed_percent'])) ?></p>
+    <?php endif; ?>
+    <?php if (isset($report['unconfirmed_price'])): ?>
+        <p><strong><?= $escaper->escapeHtml(__(
+            'Observed %1 %2 at %3 UTC without a verified duration. Check your price records for this time.',
+            $report['unconfirmed_price'],
+            $report['currency'],
+            $report['unconfirmed_at_utc']
+        )) ?></strong></p>
+    <?php endif; ?>
+    <?php if (isset($report['max_possible_percent'])): ?>
+        <p><strong><?= $escaper->escapeHtml(__(
+            'Planning limit of %1%. Complete the history before using a discount. The final discount may be lower.',
+            $report['max_possible_percent']
+        )) ?></strong></p>
+    <?php endif; ?>
+    <?php if (isset($report['prior_price'])): ?>
+        <p><strong><?= $escaper->escapeHtml(__(
+            'Reference price %1 %2',
+            $report['prior_price'],
+            $report['currency']
+        )) ?></strong></p>
+    <?php endif; ?>
+    <?php if (isset($report['saving'])): ?>
+        <p><?= $escaper->escapeHtml(__(
+            'Saving %1 %2 · Discount rounded down to two decimal places %3%',
+            $report['saving'],
+            $report['currency'],
+            $report['percent_floor']
+        )) ?></p>
+    <?php endif; ?>
+    <?= $block->getChildBlock('guidance')->setData('guidance', $block->guidance($report))
+        ->setData('currency', $report['currency'])->toHtml() ?>
+    <?= $block->getChildBlock('evidence')
+        ->setData('panel', $block->evidence($report, (int)$block->getData('evidence_page')))
+        ->setData('can_correct', $block->allowed('correct'))
+        ->setData('planning', $report['status'] === 'incomplete')
+        ->toHtml() ?>
+    <?php $samples = $report['index_samples']; ?>
+    <?php if ($samples['count']): ?>
+        <h3><?= $escaper->escapeHtml(__('Index observations for the selected group')) ?></h3>
+        <p><?= $escaper->escapeHtml(__(
+            '%1 samples · Lowest indexed price %2 %3 · Last observed %4 UTC',
+            $samples['count'],
+            $samples['lowest'],
+            $report['currency'],
+            $samples['latest_utc']
+        )) ?></p>
+        <p><?= $escaper->escapeHtml(__('The check excludes samples because they can miss taxes or short sales.')) ?></p>
+    <?php endif; ?>
+<?php endif; ?>
+<?= $block->getChildHtml('operations') ?>

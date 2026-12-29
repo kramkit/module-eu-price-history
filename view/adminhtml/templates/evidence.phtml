@@ -1,0 +1,201 @@
+<?php
+/** @var \Magento\Backend\Block\Template $block */
+/** @var \Magento\Framework\Escaper $escaper */
+$panel = $block->getData('panel');
+$reviewId = (int)$block->getData('review_id');
+$section = $reviewId ? 'frozen-evidence' : 'price-history';
+$canCorrect = $block->getData('can_correct');
+$limit = $panel['limit'];
+$reference = $panel['reference'];
+$planning = $block->getData('planning');
+$kinds = [
+    'manual' => __('Manual evidence'),
+    'automatic' => __('Automatic evidence'),
+    'corrected' => __('Corrected evidence'),
+    'gap' => __('Evidence gap'),
+];
+$legend = $kinds;
+if ($panel['summarized']) {
+    $legend['mixed'] = __('Mixed evidence');
+}
+$chart = $panel['chart'];
+$chartLabel = __('Price history in %1. Exact amounts, sources and gaps are in the table.', $panel['currency']);
+?>
+<section class="kramkit-price-history" id="<?= $escaper->escapeHtmlAttr($section) ?>"
+         aria-labelledby="<?= $escaper->escapeHtmlAttr($section . '-title') ?>">
+    <h3 id="<?= $escaper->escapeHtmlAttr($section . '-title') ?>">
+        <?= $escaper->escapeHtml($reviewId ? __('Frozen price history') : __('Price history')) ?>
+    </h3>
+    <p><?= $escaper->escapeHtml(__(
+        'Evidence period from %1 to %2 UTC. End times are exclusive.',
+        $panel['from_utc'],
+        $panel['until_utc']
+    )) ?></p>
+    <?php if ($reference['from_utc'] !== $panel['from_utc'] || $reference['until_utc'] !== $panel['until_utc']): ?>
+        <p><?= $escaper->escapeHtml(__(
+            'The market rule uses %1 to %2 UTC to select the reference price.',
+            $reference['from_utc'],
+            $reference['until_utc']
+        )) ?></p>
+    <?php endif; ?>
+    <?php if ($limit): ?>
+        <div class="kramkit-history-reference">
+            <strong>
+                <?= $escaper->escapeHtml($planning ? __('Lowest known price') : __('Reference evidence')) ?>
+            </strong>
+            <span><?= $escaper->escapeHtml(__(
+                '%1 %2 · Source %3 · %4 to %5 UTC',
+                $limit['gross_price'],
+                $panel['currency'],
+                $limit['source'],
+                $limit['from_utc'],
+                $limit['until_utc']
+            )) ?></span>
+        </div>
+    <?php endif; ?>
+    <figure class="kramkit-history-chart">
+        <canvas hidden role="img" aria-label="<?= $escaper->escapeHtmlAttr($chartLabel) ?>"
+                data-mage-init="<?= $escaper->escapeHtmlAttr(json_encode([
+                    'KramKit_EuPriceHistory/js/review-chart' => $chart + [
+                        'summarized' => $panel['summarized'],
+                        'fromLabel' => substr($panel['from_utc'], 0, 10),
+                        'untilLabel' => substr($panel['until_utc'], 0, 10),
+                    ],
+                ], JSON_THROW_ON_ERROR)) ?>"></canvas>
+        <figcaption>
+            <?php $counts = $panel['counts']; ?>
+            <?= $escaper->escapeHtml(__(
+                'Manual intervals %1 · Automatic intervals %2 · Corrected intervals %3 · Gaps %4',
+                $counts['manual'],
+                $counts['automatic'],
+                $counts['corrected'],
+                $counts['gap']
+            )) ?>
+            <?php if ($panel['summarized']): ?>
+                <p><?= $escaper->escapeHtml(__(
+                    'The overview groups nearby intervals by time. Marks show observed price ranges. '
+                    . 'Stripes mark gaps. Triangles mark groups with corrections. The table shows exact intervals.'
+                )) ?></p>
+            <?php endif; ?>
+        </figcaption>
+        <ul class="kramkit-history-legend">
+            <?php foreach ($legend as $kind => $label): ?>
+                <li>
+                    <span aria-hidden="true" class="kramkit-history-key kramkit-history-key--<?=
+                        $escaper->escapeHtmlAttr($kind) ?>"></span>
+                    <?= $escaper->escapeHtml($label) ?>
+                </li>
+            <?php endforeach; ?>
+            <?php if ($limit): ?>
+                <li>
+                    <span aria-hidden="true" class="kramkit-history-key kramkit-history-key--reference"></span>
+                    <?= $escaper->escapeHtml($planning ? __('Lowest known interval') : __('Reference interval')) ?>
+                </li>
+            <?php endif; ?>
+        </ul>
+    </figure>
+    <p class="kramkit-history-caption" id="<?= $escaper->escapeHtmlAttr($section . '-rows') ?>">
+        <?= $escaper->escapeHtml(__(
+            'Evidence and gaps · Rows %1–%2 of %3',
+            $panel['first_row'],
+            $panel['last_row'],
+            $panel['total']
+        )) ?>
+    </p>
+    <div class="kramkit-history-table" role="region" tabindex="0"
+         aria-labelledby="<?= $escaper->escapeHtmlAttr($section . '-rows') ?>">
+        <table class="data-grid" aria-labelledby="<?= $escaper->escapeHtmlAttr($section . '-rows') ?>">
+            <thead>
+                <tr>
+                    <th class="data-grid-th" scope="col"><?= $escaper->escapeHtml(__('From (UTC)')) ?></th>
+                    <th class="data-grid-th" scope="col"><?= $escaper->escapeHtml(__('Until (UTC)')) ?></th>
+                    <th class="data-grid-th" scope="col"><?= $escaper->escapeHtml(__('Gross unit price')) ?></th>
+                    <th class="data-grid-th" scope="col">
+                        <?= $escaper->escapeHtml(__('Evidence type and source')) ?>
+                    </th>
+                    <?php if ($canCorrect): ?>
+                        <th class="data-grid-th" scope="col"><?= $escaper->escapeHtml(__('Review')) ?></th>
+                    <?php endif; ?>
+                </tr>
+            </thead>
+            <tbody>
+                <?php foreach ($panel['rows'] as $row): ?>
+                    <tr class="<?= $row['limiting'] ? 'kramkit-history-limiting' : '' ?>">
+                        <td class="kramkit-history-date"><?= $escaper->escapeHtml($row['from_utc']) ?></td>
+                        <td class="kramkit-history-date"><?= $escaper->escapeHtml($row['until_utc']) ?></td>
+                        <?php if ($row['kind'] === 'gap'): ?>
+                            <td colspan="<?= $canCorrect ? 3 : 2 ?>" class="kramkit-history-gap">
+                                <?= $escaper->escapeHtml(__('Evidence gap · No recorded price')) ?>
+                            </td>
+                        <?php else: ?>
+                            <td>
+                                <strong>
+                                    <?= $escaper->escapeHtml($row['gross_price'] . ' ' . $panel['currency']) ?>
+                                </strong>
+                                <?php if (isset($row['original'])): ?>
+                                    <span class="kramkit-history-note"><?= $escaper->escapeHtml(__(
+                                        'Original %1 %2',
+                                        $row['original']['gross_price'],
+                                        $panel['currency']
+                                    )) ?></span>
+                                <?php endif; ?>
+                            </td>
+                            <td>
+                                <strong><?= $escaper->escapeHtml($kinds[$row['kind']]) ?></strong>
+                                <?php if ($row['limiting']): ?>
+                                    <span class="kramkit-history-badge">
+                                        <?= $escaper->escapeHtml(
+                                            $planning ? __('Lowest known interval') : __('Reference interval')
+                                        ) ?>
+                                    </span>
+                                <?php endif; ?>
+                                <span class="kramkit-history-note"><?= $escaper->escapeHtml($row['source']) ?></span>
+                                <?php if (isset($row['original'])): ?>
+                                    <span class="kramkit-history-note">
+                                        <?= $escaper->escapeHtml(__(
+                                            'Original source %1',
+                                            $row['original']['source']
+                                        )) ?>
+                                    </span>
+                                <?php endif; ?>
+                            </td>
+                            <?php if ($canCorrect): ?>
+                                <td>
+                                    <?php if (isset($row['interval_id'])): ?>
+                                        <?= $block->getChildBlock('correction')->setData('row', $row)->toHtml() ?>
+                                    <?php endif; ?>
+                                </td>
+                            <?php endif; ?>
+                        <?php endif; ?>
+                    </tr>
+                <?php endforeach; ?>
+            </tbody>
+        </table>
+    </div>
+    <?php if ($panel['pages'] > 1): ?>
+        <nav class="kramkit-history-pages" aria-label="<?= $escaper->escapeHtmlAttr(__('Evidence pages')) ?>">
+            <?php $directions = [-1 => __('Previous evidence page'), 1 => __('Next evidence page')]; ?>
+            <?php foreach ($directions as $change => $label): ?>
+                <?php $page = $panel['page'] + $change; ?>
+                <?php if ($page < 1 || $page > $panel['pages']) {
+                    continue;
+                } ?>
+                <?php if ($reviewId): ?>
+                    <a class="action-default" href="<?= $escaper->escapeUrl($block->getUrl('*/*/index', [
+                        'review_id' => $reviewId,
+                        'review_page' => $page,
+                        '_fragment' => $section,
+                    ])) ?>">
+                        <?= $escaper->escapeHtml($label) ?>
+                    </a>
+                <?php else: ?>
+                    <button type="submit" form="kramkit-price-check" name="evidence_page"
+                            value="<?= $escaper->escapeHtmlAttr($page) ?>">
+                        <?= $escaper->escapeHtml($label) ?>
+                    </button>
+                <?php endif; ?>
+            <?php endforeach; ?>
+            <span><?= $escaper->escapeHtml(__('Page %1 of %2', $panel['page'], $panel['pages'])) ?></span>
+        </nav>
+    <?php endif; ?>
+</section>

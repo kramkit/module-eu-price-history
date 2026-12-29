@@ -1,0 +1,120 @@
+.kk-comparison {
+    margin: 0 auto 4rem;
+    max-width: 144rem;
+}
+.kk-comparison section {
+    margin-top: 3rem;
+    scroll-margin-top: 10rem;
+}
+.kk-compare-form, .kk-compare-groups {
+    border: 0;
+    min-width: 0;
+    padding: 0;
+}
+.kk-compare-form {
+    background: #f5f7f9;
+    border: 1px solid #d4dce3;
+    margin: 2rem 0 0;
+    padding: 2.4rem;
+}
+.kk-compare-form > legend {
+    float: left;
+    font-size: 1.8rem;
+    font-weight: 600;
+    margin-bottom: .7rem;
+    width: 100%;
+}
+.kk-compare-form p {
+    clear: both;
+}
+.kk-compare-grid, .kk-observation-grid {
+    display: grid;
+    gap: 1.8rem;
+    margin: 2rem 0;
+}
+.kk-compare-grid {
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 26rem), 1fr));
+}
+.kk-compare-grid label, .kk-compare-groups legend {
+    font-weight: 600;
+}
+.kk-compare-grid :is(input, select) {
+    display: block;
+    font-weight: 400;
+    margin: .6rem 0;
+    width: 100%;
+}
+.kk-comparison small {
+    color: #475868;
+    display: block;
+    font-size: 1.25rem;
+    font-weight: 400;
+}
+.kk-compare-groups {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .8rem;
+    margin: 0 0 2rem;
+    max-height: 17rem;
+    overflow: auto;
+}
+.kk-compare-groups legend {
+    margin-bottom: .8rem;
+}
+.kk-compare-groups label {
+    align-items: center;
+    background: #fff;
+    border: 1px solid #b9c6d0;
+    cursor: pointer;
+    display: flex;
+    gap: .7rem;
+    padding: .85rem 1.2rem;
+}
+.kk-compare-groups label:has(:checked) {
+    background: #e4f2ff;
+    border-color: #17689c;
+}
+.kk-compare-scroll, .kk-observation-grid details {
+    overflow-x: auto;
+}
+.kk-comparison .data-grid {
+    font-variant-numeric: tabular-nums;
+}
+.kk-comparison .data-grid td, .kk-comparison .data-grid th {
+    padding: .9rem 1.2rem;
+    vertical-align: middle;
+}
+.kk-comparison .kk-amount {
+    text-align: right;
+    white-space: nowrap;
+}
+.kk-comparison .data-grid tbody tr:nth-child(even) td {
+    background-color: #f7f9fb;
+}
+.kk-observation-grid {
+    align-items: start;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 34rem), 1fr));
+}
+.kk-observation-grid article {
+    border: 1px solid #d4dce3;
+    min-width: 0;
+    overflow-wrap: anywhere;
+    padding: 1.6rem;
+}
+.kk-observation-grid summary {
+    color: #00679e;
+    cursor: pointer;
+    font-weight: 600;
+    padding: .8rem 0;
+}
+.kk-observation-grid svg {
+    background: repeating-linear-gradient(to right, #f5f8fa, #f5f8fa 3.333%, #fff 3.333%, #fff 6.666%);
+    display: block;
+    fill: #006b62;
+    margin: 1.4rem 0;
+    width: 100%;
+}
+.kk-observation-grid line {
+    stroke: #15877e;
+    stroke-width: 2;
+}

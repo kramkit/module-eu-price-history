@@ -1,0 +1,116 @@
+<?xml version="1.0"?>
+<schema xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="urn:magento:framework:Setup/Declaration/Schema/etc/schema.xsd">
+    <table name="kramkit_eu_price_interval" resource="default" engine="innodb" comment="Public Gross Price Evidence">
+        <column xsi:type="bigint" name="interval_id" unsigned="true" nullable="false" identity="true" comment="Interval ID"/>
+        <column xsi:type="smallint" name="website_id" unsigned="true" nullable="false" comment="Website ID"/>
+        <column xsi:type="smallint" name="store_id" unsigned="true" nullable="false" comment="Store View ID"/>
+        <column xsi:type="int" name="product_id" unsigned="true" nullable="false" comment="Product ID"/>
+        <column xsi:type="varchar" name="sku" length="64" nullable="false" comment="SKU at Import"/>
+        <column xsi:type="varchar" name="country" length="2" nullable="false" default="" comment="Public Destination"/>
+        <column xsi:type="varchar" name="selection" length="512" nullable="false" default="" comment="Exact Bundle Components"/>
+        <column xsi:type="int" name="customer_group_id" unsigned="true" nullable="false" default="0" comment="Customer Group ID"/>
+        <column xsi:type="varchar" name="currency" length="3" nullable="false" comment="Base Currency"/>
+        <column xsi:type="datetime" name="from_utc" nullable="false" comment="Inclusive Start UTC"/>
+        <column xsi:type="datetime" name="until_utc" nullable="false" comment="Exclusive End UTC"/>
+        <column xsi:type="decimal" name="gross_price" precision="20" scale="4" unsigned="true" nullable="false" comment="Public Gross Unit Price"/>
+        <column xsi:type="varchar" name="source" length="128" nullable="false" comment="Merchant Evidence Reference"/>
+        <column xsi:type="datetime" name="imported_at" nullable="false" comment="Imported UTC"/>
+        <constraint xsi:type="primary" referenceId="PRIMARY"><column name="interval_id"/></constraint>
+        <constraint xsi:type="unique" referenceId="KRAMKIT_EU_PRICE_INTERVAL_SCOPE_START">
+            <column name="store_id"/><column name="product_id"/><column name="website_id"/>
+            <column name="currency"/><column name="sku"/><column name="country"/><column name="selection"/>
+            <column name="customer_group_id"/><column name="from_utc"/>
+        </constraint>
+    </table>
+    <table name="kramkit_eu_price_sample" resource="default" engine="innodb" comment="Catalog Index Observations by Customer Group">
+        <column xsi:type="int" name="customer_group_id" unsigned="true" nullable="false" default="0" comment="Customer Group ID"/>
+        <column xsi:type="smallint" name="website_id" unsigned="true" nullable="false" comment="Website ID"/>
+        <column xsi:type="smallint" name="store_id" unsigned="true" nullable="false" comment="Store View ID"/>
+        <column xsi:type="int" name="product_id" unsigned="true" nullable="false" comment="Product ID"/>
+        <column xsi:type="varchar" name="sku" length="64" nullable="false" comment="Observed SKU"/>
+        <column xsi:type="varchar" name="currency" length="3" nullable="false" comment="Base Currency"/>
+        <column xsi:type="datetime" name="observed_at" nullable="false" comment="Observation UTC"/>
+        <column xsi:type="decimal" name="indexed_price" precision="22" scale="6" unsigned="true" nullable="false" comment="Indexed Final Price"/>
+        <constraint xsi:type="primary" referenceId="PRIMARY">
+            <column name="store_id"/><column name="product_id"/><column name="website_id"/>
+            <column name="currency"/><column name="sku"/><column name="customer_group_id"/><column name="observed_at"/>
+        </constraint>
+        <index referenceId="KRAMKIT_EU_PRICE_SAMPLE_AGE"><column name="observed_at"/></index>
+    </table>
+    <table name="kramkit_eu_price_correction" resource="default" engine="innodb" comment="Price Evidence Amendments">
+        <column xsi:type="bigint" name="correction_id" unsigned="true" nullable="false" identity="true" comment="Correction ID"/>
+        <column xsi:type="bigint" name="interval_id" unsigned="true" nullable="false" comment="Original Evidence ID"/>
+        <column xsi:type="decimal" name="gross_price" precision="20" scale="4" unsigned="true" nullable="false" comment="Reviewed Gross Unit Price"/>
+        <column xsi:type="varchar" name="source" length="128" nullable="false" comment="Correction Reference"/>
+        <column xsi:type="int" name="reviewer_id" unsigned="true" nullable="false" comment="Reviewer"/>
+        <column xsi:type="datetime" name="created_at" nullable="false" comment="Reviewed At UTC"/>
+        <constraint xsi:type="primary" referenceId="PRIMARY"><column name="correction_id"/></constraint>
+        <index referenceId="KRAMKIT_EU_PRICE_AMENDMENT"><column name="interval_id"/><column name="correction_id"/></index>
+    </table>
+    <table name="kramkit_eu_price_campaign" resource="default" engine="innodb" comment="Reviewed Reduction Decisions">
+        <column xsi:type="bigint" name="campaign_id" unsigned="true" nullable="false" identity="true" comment="Campaign ID"/>
+        <column xsi:type="smallint" name="website_id" unsigned="true" nullable="false" comment="Website ID"/>
+        <column xsi:type="smallint" name="store_id" unsigned="true" nullable="false" comment="Store View ID"/>
+        <column xsi:type="int" name="product_id" unsigned="true" nullable="false" comment="Product ID"/>
+        <column xsi:type="varchar" name="sku" length="64" nullable="false" comment="Approved SKU"/>
+        <column xsi:type="varchar" name="currency" length="3" nullable="false" comment="Display Currency"/>
+        <column xsi:type="varchar" name="country" length="2" nullable="false" comment="Destination"/>
+        <column xsi:type="varchar" name="selection" length="512" nullable="false" default="" comment="Bundle Selection"/>
+        <column xsi:type="int" name="customer_group_id" unsigned="true" nullable="false" default="0" comment="Customer Group ID"/>
+        <column xsi:type="varchar" name="status" length="16" nullable="false" comment="Review State"/>
+        <column xsi:type="datetime" name="window_start" nullable="false" comment="Evidence Start UTC"/>
+        <column xsi:type="datetime" name="starts_at" nullable="false" comment="Start UTC"/>
+        <column xsi:type="datetime" name="ends_at" nullable="false" comment="End UTC"/>
+        <column xsi:type="mediumtext" name="snapshot" nullable="false" comment="Frozen Decision and Source Rows"/>
+        <column xsi:type="text" name="display_data" nullable="false" comment="Public Price Projection"/>
+        <column xsi:type="varchar" name="fingerprint" length="64" nullable="false" comment="Evidence Fingerprint"/>
+        <column xsi:type="int" name="author_id" unsigned="true" nullable="false" comment="Submitting Admin"/>
+        <column xsi:type="datetime" name="created_at" nullable="false" comment="Created UTC"/>
+        <column xsi:type="int" name="approver_id" unsigned="true" nullable="true" comment="Approving Admin"/>
+        <column xsi:type="datetime" name="approved_at" nullable="true" comment="Approved UTC"/>
+        <column xsi:type="datetime" name="closed_at" nullable="true" comment="Closed UTC"/>
+        <column xsi:type="int" name="closed_by" unsigned="true" nullable="true" comment="Closing Admin"/>
+        <column xsi:type="varchar" name="reason" length="128" nullable="true" comment="Closure Reason"/>
+        <constraint xsi:type="primary" referenceId="PRIMARY"><column name="campaign_id"/></constraint>
+        <index referenceId="KRAMKIT_EU_PRICE_LIVE"><column name="store_id"/><column name="product_id"/><column name="status"/><column name="ends_at"/></index>
+        <index referenceId="KRAMKIT_EU_PRICE_QUEUE"><column name="status"/><column name="campaign_id"/></index>
+        <index referenceId="KRAMKIT_EU_PRICE_MONITOR"><column name="store_id"/><column name="status"/><column name="campaign_id"/></index>
+    </table>
+    <table name="kramkit_eu_price_auto_interval" resource="default" engine="innodb" comment="Guest Price Change History">
+        <column xsi:type="bigint" name="interval_id" unsigned="true" nullable="false" identity="true" comment="Interval ID"/>
+        <column xsi:type="smallint" name="store_id" unsigned="true" nullable="false" comment="Store View ID"/>
+        <column xsi:type="smallint" name="website_id" unsigned="true" nullable="false" comment="Website ID"/>
+        <column xsi:type="int" name="product_id" unsigned="true" nullable="false" comment="Product ID"/>
+        <column xsi:type="varchar" name="sku" length="64" nullable="false" comment="Observed SKU"/>
+        <column xsi:type="varchar" name="currency" length="3" nullable="false" comment="Observed Currency"/>
+        <column xsi:type="varchar" name="country" length="2" nullable="false" default="" comment="Destination"/>
+        <column xsi:type="datetime" name="from_utc" nullable="false" comment="Inclusive Start UTC"/>
+        <column xsi:type="datetime" name="until_utc" nullable="false" comment="Exclusive End UTC"/>
+        <column xsi:type="datetime" name="seen_at" nullable="false" comment="Last Observation UTC"/>
+        <column xsi:type="boolean" name="is_open" nullable="false" default="1" comment="Current Interval"/>
+        <column xsi:type="decimal" name="gross_price" precision="20" scale="4" unsigned="true" nullable="false" comment="Attested Gross Price"/>
+        <column xsi:type="varchar" name="source" length="128" nullable="false" comment="Event Source"/>
+        <constraint xsi:type="primary" referenceId="PRIMARY"><column name="interval_id"/></constraint>
+        <index referenceId="KRAMKIT_EU_PRICE_LATEST"><column name="store_id"/><column name="product_id"/><column name="interval_id"/></index>
+        <index referenceId="KRAMKIT_EU_PRICE_AUTO_LOOKUP"><column name="store_id"/><column name="product_id"/><column name="from_utc"/></index>
+        <index referenceId="KRAMKIT_EU_PRICE_OBSERVED"><column name="seen_at"/></index>
+        <index referenceId="KRAMKIT_EU_PRICE_OPEN"><column name="store_id"/><column name="is_open"/><column name="product_id"/></index>
+    </table>
+    <table name="kramkit_eu_price_capture_state" resource="default" engine="innodb" comment="Price History Capture Health">
+        <column xsi:type="smallint" name="store_id" unsigned="true" nullable="false" comment="Store View ID"/>
+        <column xsi:type="varchar" name="status" length="32" nullable="false" comment="Status"/>
+        <column xsi:type="varchar" name="reason" length="128" nullable="false" comment="Diagnostic Reason"/>
+        <column xsi:type="datetime" name="attempted_at" nullable="true" comment="Last Attempt UTC"/>
+        <column xsi:type="datetime" name="reconciled_at" nullable="true" comment="Reconciled UTC"/>
+        <column xsi:type="int" name="products_seen" unsigned="true" nullable="false" default="0" comment="Observed Products"/>
+        <column xsi:type="int" name="products_eligible" unsigned="true" nullable="false" default="0" comment="Eligible Products"/>
+        <constraint xsi:type="primary" referenceId="PRIMARY"><column name="store_id"/></constraint>
+    </table>
+    <table name="kramkit_eu_price_checkpoint" resource="default" engine="innodb" comment="Verified Guest Price Ranges">
+        <column xsi:type="smallint" name="store_id" unsigned="true" nullable="false" comment="Store View"/>
+        <column xsi:type="int" name="block_id" unsigned="true" nullable="false" comment="Product ID Range"/>
+        <column xsi:type="datetime" name="verified_at" nullable="false" comment="Last Complete Range Check UTC"/>
+        <column xsi:type="varchar" name="fingerprint" length="64" nullable="true" comment="Qualified Offer Set"/>
+        <constraint xsi:type="primary" referenceId="PRIMARY"><column name="store_id"/><column name="block_id"/></constraint>
+    </table>
+</schema>

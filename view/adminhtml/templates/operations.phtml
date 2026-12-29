@@ -1,0 +1,167 @@
+<?php
+/** @var \Magento\Backend\Block\Template $block */
+/** @var \Magento\Framework\Escaper $escaper */
+/** @var \KramKit\EuPriceHistory\Block\Adminhtml\Check $parent */
+$parent = $block->getParentBlock();
+$health = $parent->getData('health');
+$campaigns = $parent->getData('campaigns');
+$review = $parent->getData('review');
+?>
+<?php if ($review): ?>
+    <?php $proof = json_decode($review['snapshot'], true, 32, JSON_THROW_ON_ERROR); ?>
+    <h2 id="campaign-review"><?= $escaper->escapeHtml(__('Review campaign %1', $review['campaign_id'])) ?></h2>
+    <p><?= $escaper->escapeHtml(__(
+        '%1 · %2 · Submitted by Admin %3 · %4 UTC',
+        $review['sku'],
+        $review['status'],
+        $review['author_id'],
+        $review['created_at']
+    )) ?></p>
+    <?php $decision = $proof['decision']; ?>
+    <table class="data-grid">
+        <thead><tr>
+            <?php foreach ([__('Store view'), __('Market'), __('Customer group'), __('Reference price'), __('Offer'),
+                __('Saving'), __('Source'), __('Rule version'), __('Ends (UTC)')] as $label): ?>
+                <th class="data-grid-th"><?= $escaper->escapeHtml($label) ?></th>
+            <?php endforeach; ?>
+        </tr></thead>
+        <tbody><tr>
+            <td><?= $escaper->escapeHtml($proof['request']['store']) ?></td>
+            <td><?= $escaper->escapeHtml($decision['country']) ?></td>
+            <td><?= $escaper->escapeHtml($parent->groupLabel((int)($decision['customer_group_id'] ?? 0))) ?></td>
+            <td><?= $escaper->escapeHtml($decision['prior_price'] . ' ' . $decision['currency']) ?></td>
+            <td><?= $escaper->escapeHtml($decision['offer'] . ' ' . $decision['currency']) ?></td>
+            <td><?= $escaper->escapeHtml(__(
+                '%1 %2 (%3%)',
+                $decision['saving'],
+                $decision['currency'],
+                $decision['percent_floor']
+            )) ?></td>
+            <td><?= $escaper->escapeHtml($decision['evidence']['source']) ?></td>
+            <td><?= $escaper->escapeHtml($decision['policy_rule'] . ' · ' . $decision['policy_version']) ?></td>
+            <td><?= $escaper->escapeHtml($review['ends_at']) ?></td>
+        </tr></tbody>
+    </table>
+    <?php if ($review['approver_id']): ?>
+        <p><?= $escaper->escapeHtml(__(
+            'Approved by Admin %1 at %2 UTC',
+            $review['approver_id'],
+            $review['approved_at']
+        )) ?></p>
+    <?php endif; ?>
+    <?php if ($review['closed_at']): ?>
+        <p><?= $escaper->escapeHtml(__(
+            'Closed at %1 UTC · %2',
+            $review['closed_at'],
+            $review['reason']
+        )) ?></p>
+    <?php endif; ?>
+    <?= $block->getChildBlock('evidence')
+        ->setData('panel', $parent->evidence($decision, (int)$parent->getData('review_page')))
+        ->setData('review_id', (int)$review['campaign_id'])
+        ->toHtml() ?>
+    <p><?= $escaper->escapeHtml(__('This history comes from the proposal as submitted.')) ?></p>
+    <?php if ($parent->getData('show_review_snapshot')): ?>
+        <details id="frozen-snapshot" open>
+            <summary><?= $escaper->escapeHtml(__('Frozen proposal, market policy and source intervals')) ?></summary>
+            <pre><?= $escaper->escapeHtml(json_encode($proof, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES)) ?></pre>
+        </details>
+    <?php else: ?>
+        <p><a href="<?= $escaper->escapeUrl($block->getUrl('*/*/index', [
+            'review_id' => $review['campaign_id'],
+            'review_page' => (int)$parent->getData('review_page'),
+            'review_snapshot' => '1',
+            '_fragment' => 'frozen-snapshot',
+        ])) ?>"><?= $escaper->escapeHtml(__('View full frozen proposal and policy details')) ?></a></p>
+    <?php endif; ?>
+    <?php if ($parent->allowed('export')): ?>
+        <a href="<?= $escaper->escapeUrl($block->getUrl('*/*/export', ['id' => $review['campaign_id']])) ?>">
+            <?= $escaper->escapeHtml(__('Download evidence (JSON)')) ?>
+        </a>
+    <?php endif; ?>
+    <?php if ($parent->allowed('approve') && in_array($review['status'], ['pending', 'active'], true)): ?>
+        <form method="post" action="<?= $escaper->escapeUrl($block->getUrl('*/*/index')) ?>">
+            <input type="hidden" name="form_key" value="<?= $escaper->escapeHtmlAttr($block->getFormKey()) ?>">
+            <input type="hidden" name="record_id" value="<?= (int)$review['campaign_id'] ?>">
+            <?php if ($review['status'] === 'pending'): ?>
+                <p><?= $escaper->escapeHtml(__(
+                    'Verify group availability, tax, source references, exceptions and competing sale messages.'
+                )) ?></p>
+                <button class="action-primary" type="submit" name="operation" value="approve">
+                    <?= $escaper->escapeHtml(__('Recheck cart and approve')) ?>
+                </button>
+            <?php endif; ?>
+            <button type="submit" name="operation" value="withdraw">
+                <?= $escaper->escapeHtml(__('Withdraw campaign')) ?>
+            </button>
+        </form>
+    <?php endif; ?>
+<?php endif; ?>
+<h2><?= $escaper->escapeHtml(__('Campaigns')) ?></h2>
+<?php if ($campaigns): ?>
+    <table class="data-grid">
+        <thead><tr>
+            <?php foreach ([__('Campaign'), __('Store ID'), __('SKU'), __('Customer group'), __('Price'), __('Status'),
+                __('Starts (UTC)'), __('Ends (UTC)'), __('Reason')] as $label): ?>
+                <th class="data-grid-th"><?= $escaper->escapeHtml($label) ?></th>
+            <?php endforeach; ?>
+        </tr></thead>
+        <tbody>
+        <?php foreach ($campaigns as $row): ?>
+            <?php
+            $price = json_decode($row['display_data'], true, 16, JSON_THROW_ON_ERROR);
+            $status = $row['status'];
+            if (in_array($status, ['active', 'pending'], true) && $row['ends_at'] <= gmdate('Y-m-d H:i:s')) {
+                $status = (string)__('Expired');
+            }
+            ?>
+            <tr>
+                <td>
+                    <a href="<?= $escaper->escapeUrl($block->getUrl('*/*/index', [
+                        'review_id' => $row['campaign_id'],
+                        '_fragment' => 'campaign-review',
+                    ])) ?>"><?= $escaper->escapeHtml(__('Review #%1', $row['campaign_id'])) ?></a>
+                </td>
+                <td><?= (int)$row['store_id'] ?></td>
+                <td><?= $escaper->escapeHtml($row['sku']) ?></td>
+                <td><?= $escaper->escapeHtml($parent->groupLabel((int)($row['customer_group_id'] ?? 0))) ?></td>
+                <td><?= $escaper->escapeHtml($price['offer'] . ' ' . $row['currency']) ?></td>
+                <td><?= $escaper->escapeHtml($status) ?></td>
+                <td><?= $escaper->escapeHtml($row['starts_at']) ?></td>
+                <td><?= $escaper->escapeHtml($row['ends_at']) ?></td>
+                <td><?= $escaper->escapeHtml($row['reason'] ?? '') ?></td>
+            </tr>
+        <?php endforeach; ?>
+        </tbody>
+    </table>
+    <?php if (count($campaigns) === 50): ?>
+        <a href="<?= $escaper->escapeUrl($block->getUrl('*/*/index', ['before' => end($campaigns)['campaign_id']])) ?>">
+            <?= $escaper->escapeHtml(__('Older campaigns')) ?>
+        </a>
+    <?php endif; ?>
+<?php else: ?>
+    <p><?= $escaper->escapeHtml(__('No campaigns to review.')) ?></p>
+<?php endif; ?>
+<h2><?= $escaper->escapeHtml(__('Automatic price history')) ?></h2>
+<?php if ($health): ?>
+    <table class="data-grid">
+        <thead><tr>
+            <?php foreach ([__('Store view'), __('Status'), __('Reason'), __('Last attempt (UTC)'),
+                __('Last full scan start (UTC)'), __('Products seen'), __('Eligible')] as $label): ?>
+                <th class="data-grid-th"><?= $escaper->escapeHtml($label) ?></th>
+            <?php endforeach; ?>
+        </tr></thead>
+        <tbody>
+        <?php foreach ($health as $state): ?>
+            <tr>
+                <?php foreach (['store', 'status', 'reason', 'attempted_at', 'reconciled_at',
+                    'products_seen', 'products_eligible'] as $key): ?>
+                    <td><?= $escaper->escapeHtml($state[$key] ?? '') ?></td>
+                <?php endforeach; ?>
+            </tr>
+        <?php endforeach; ?>
+        </tbody>
+    </table>
+<?php else: ?>
+    <p><?= $escaper->escapeHtml(__('No observations yet. Check the capture settings and Magento cron.')) ?></p>
+<?php endif; ?>

@@ -1,0 +1,70 @@
+<?php
+/** @var \Magento\Framework\View\Element\Template $block */
+/** @var \Magento\Framework\Escaper $escaper */
+?>
+<link rel="stylesheet" href="<?= $escaper->escapeUrl(
+    $block->getViewFileUrl('KramKit_EuPriceHistory::css/price-history-chart.css')
+) ?>">
+<template data-kramkit-shopper-chart>
+    <details class="kramkit-price-chart">
+        <summary><?= $escaper->escapeHtml(__('30-day price history')) ?></summary>
+        <p class="kramkit-price-chart__status" data-chart-status role="status" hidden
+           data-loading="<?= $escaper->escapeHtmlAttr(__('Loading price history…')) ?>"
+           data-unavailable="<?= $escaper->escapeHtmlAttr(__('Price history is unavailable.')) ?>"></p>
+        <div class="kramkit-price-chart__body" hidden>
+            <div class="kramkit-price-chart__visual" aria-hidden="true">
+                <div class="kramkit-price-chart__heading"><?= $escaper->escapeHtml(__('Price including tax')) ?></div>
+                <div class="kramkit-price-chart__scale">
+                    <bdi data-chart-high></bdi>
+                    <bdi data-chart-low></bdi>
+                </div>
+                <svg viewBox="0 0 400 108" preserveAspectRatio="none" focusable="false">
+                    <path class="kramkit-price-chart__grid" d="M0 4 H400 M0 54 H400 M0 104 H400"/>
+                    <rect class="kramkit-price-chart__band" data-chart-band y="0" height="108"/>
+                    <path class="kramkit-price-chart__line" data-chart-line/>
+                    <path class="kramkit-price-chart__marker" data-chart-marker/>
+                </svg>
+                <div class="kramkit-price-chart__dates">
+                    <time data-chart-from></time><time data-chart-until></time>
+                </div>
+            </div>
+            <div class="kramkit-price-chart__inspector">
+                <div class="kramkit-price-chart__navigation" data-chart-controls hidden>
+                    <button type="button" data-chart-prev
+                            aria-label="<?= $escaper->escapeHtmlAttr(__('Previous price period')) ?>">&#8249;</button>
+                    <span data-chart-counter></span>
+                    <button type="button" data-chart-next
+                            aria-label="<?= $escaper->escapeHtmlAttr(__('Next price period')) ?>">&#8250;</button>
+                </div>
+                <div class="kramkit-price-chart__minimum" aria-live="polite" aria-atomic="true">
+                    <strong data-chart-minimum><?= $escaper->escapeHtml(__('Lowest price')) ?></strong>
+                    <strong data-chart-selected hidden><?= $escaper->escapeHtml(__('Selected price')) ?></strong>
+                    <bdi data-minimum-price></bdi>
+                    <div>
+                        <?= $escaper->escapeHtml(__('From')) ?> <time data-minimum-from></time>
+                    </div>
+                    <div>
+                        <?= $escaper->escapeHtml(__('Until')) ?> <time data-minimum-until></time>
+                    </div>
+                </div>
+            </div>
+            <details class="kramkit-price-chart__periods">
+                <summary><?= $escaper->escapeHtml(__('View price periods')) ?></summary>
+                <table>
+                    <caption><?= $escaper->escapeHtml(__('Prices including tax before this reduction')) ?></caption>
+                    <thead>
+                        <tr>
+                            <th scope="col"><?= $escaper->escapeHtml(__('From')) ?></th>
+                            <th scope="col"><?= $escaper->escapeHtml(__('Until')) ?></th>
+                            <th scope="col"><?= $escaper->escapeHtml(__('Price')) ?></th>
+                        </tr>
+                    </thead>
+                    <tbody></tbody>
+                </table>
+            </details>
+        </div>
+    </details>
+</template>
+<script defer src="<?= $escaper->escapeUrl(
+    $block->getViewFileUrl('KramKit_EuPriceHistory::js/price-history-chart.js')
+) ?>"></script>

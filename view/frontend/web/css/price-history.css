@@ -1,0 +1,16 @@
+.kramkit-price-history:not(:empty) {
+    display: block;
+    font-size: .95em;
+    font-weight: normal;
+    margin-block: .5em;
+}
+.kramkit-price-history s {
+    white-space: nowrap;
+}
+.kramkit-price-history > span {
+    display: block;
+}
+:is(.price-box, .price-as-configured):has(+ .kramkit-price-history:not([data-kramkit-price-kind="cart"]))
+:is(.old-price, .old-price-excl-tax, .special-price .price-label) {
+    display: none !important;
+}

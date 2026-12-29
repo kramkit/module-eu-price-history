@@ -1,0 +1,38 @@
+.kk-coverage .admin__control-textarea {
+    display: block;
+    font-family: monospace;
+    margin-top: .6rem;
+    width: 100%;
+}
+.kk-coverage-filter {
+    display: inline-flex;
+    align-items: center;
+    gap: .6rem;
+    margin-right: 1.8rem;
+    margin-block: 1rem;
+}
+.kk-coverage-summary {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .8rem;
+    margin: 1.6rem 0;
+    list-style: none;
+}
+.kk-coverage-summary li {
+    color: #21364c;
+    background: #edf3f8;
+    padding: .6rem 1rem;
+}
+.kk-coverage-summary strong {
+    padding-left: .6rem;
+}
+.kk-coverage .data-grid td:first-child {
+    overflow-wrap: anywhere;
+    max-width: 26rem;
+}
+.kk-coverage .data-grid td:nth-child(5) {
+    white-space: nowrap;
+}
+.kk-coverage section form {
+    margin-top: 2rem;
+}

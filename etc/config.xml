@@ -1,0 +1,14 @@
+<?xml version="1.0"?>
+<config xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="urn:magento:module:Magento_Store:etc/config.xsd">
+    <default>
+        <kramkit_eu_price_history>
+            <general>
+                <capture>0</capture>
+                <group_display>0</group_display>
+                <listing_chart>0</listing_chart>
+                <observe_reindex>0</observe_reindex>
+                <shopper_chart>0</shopper_chart>
+            </general>
+        </kramkit_eu_price_history>
+    </default>
+</config>

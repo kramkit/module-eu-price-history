@@ -1,0 +1,21 @@
+<?xml version="1.0"?>
+<config xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="urn:magento:framework:ObjectManager/etc/config.xsd">
+    <type name="Magento\Catalog\Pricing\Render\FinalPriceBox">
+        <plugin name="kramkit_eu_price_history_list_price" type="KramKit\EuPriceHistory\Plugin\Surface\PriceBox"/>
+    </type>
+    <type name="Magento\GroupedProduct\Block\Product\View\Type\Grouped">
+        <plugin name="kramkit_eu_price_history_grouped_price" type="KramKit\EuPriceHistory\Plugin\Surface\GroupedPrice"/>
+    </type>
+    <type name="Magento\Catalog\Pricing\Render">
+        <plugin name="kramkit_eu_price_history_pdp_price" type="KramKit\EuPriceHistory\Plugin\Surface\ProductPrice"/>
+    </type>
+    <type name="Magento\Catalog\Block\Product\Price">
+        <plugin name="kramkit_eu_price_history_hyva_price" type="KramKit\EuPriceHistory\Plugin\Surface\ProductPrice"/>
+    </type>
+    <type name="Magento\Catalog\Block\Product\View">
+        <plugin name="kramkit_eu_price_history_hyva_bundle" type="KramKit\EuPriceHistory\Plugin\Surface\ProductPrice"/>
+    </type>
+    <type name="Magento\Checkout\Block\Cart\Item\Renderer">
+        <plugin name="kramkit_eu_price_history_cart_price" type="KramKit\EuPriceHistory\Plugin\Surface\CartPrice"/>
+    </type>
+</config>

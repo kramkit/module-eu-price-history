@@ -1,0 +1,162 @@
+<?php
+/** @var \KramKit\EuPriceHistory\Block\Adminhtml\Compare $block */
+/** @var \Magento\Framework\Escaper $escaper */
+$values = $block->getData('values') ?? ['groups' => ['0'], 'quantities' => '1, 2'];
+$report = $block->getData('comparison');
+$children = $block->getData('children') ?? [];
+$groups = $block->customerGroups();
+$action = $block->getUrl('*/*/index', ['_fragment' => 'quote-results']);
+$headings = [
+    __('Customer group'), __('Qty'), __('Coupon'), __('Cart rules'), __('Discount'),
+    __('Gross total'), __('Per unit'), __('Prior low'), __('Result'),
+];
+?>
+<div class="kk-comparison">
+    <a class="kk-compare-back" href="<?= $escaper->escapeUrl($block->getUrl('kramkit_price_history/check/index')) ?>">
+        <?= $escaper->escapeHtml(__('Back to EU Price History')) ?>
+    </a>
+    <form method="post" action="<?= $escaper->escapeUrl($action) ?>">
+        <?php if ($children): ?>
+            <input type="hidden" name="parent_id" value="<?= (int)$block->getData('parent_id') ?>">
+        <?php endif; ?>
+        <input type="hidden" name="form_key" value="<?= $escaper->escapeHtmlAttr($block->getFormKey()) ?>">
+        <fieldset class="kk-compare-form">
+            <legend><?= $escaper->escapeHtml(__('Test a product in Magento carts')) ?></legend>
+            <p><?= $escaper->escapeHtml(__(
+                'Compare up to 24 combinations. Each quote uses one product and is discarded after calculation.'
+            )) ?></p>
+            <div class="kk-compare-grid">
+                <label><?= $escaper->escapeHtml(__('Store view')) ?>
+                    <select class="admin__control-select" name="scope_code" required>
+                        <?php foreach ($block->options() as $key => $label): ?>
+                            <option value="<?= $escaper->escapeHtmlAttr($key) ?>"
+                                <?= ($values['scope_code'] ?? '') === (string)$key ? 'selected' : '' ?>>
+                                <?= $escaper->escapeHtml($label) ?>
+                            </option>
+                        <?php endforeach; ?>
+                    </select>
+                </label>
+                <label><?= $escaper->escapeHtml(__('Product or child SKU')) ?>
+                    <?php if ($children): ?>
+                        <select class="admin__control-select" name="sku" required>
+                            <option value=""><?= $escaper->escapeHtml(__('Select a child product')) ?></option>
+                            <?php foreach ($children as $child): ?>
+                                <option value="<?= $escaper->escapeHtmlAttr($child['sku']) ?>"
+                                    <?= ($values['sku'] ?? '') === $child['sku'] ? 'selected' : '' ?>>
+                                    <?= $escaper->escapeHtml($child['name'] . ' (' . $child['sku'] . ')') ?>
+                                </option>
+                            <?php endforeach; ?>
+                        </select>
+                        <?php if ($block->getData('children_truncated')): ?>
+                            <small><?= $escaper->escapeHtml(__(
+                                'Only the first 200 children are shown. Open a child product to compare another SKU.'
+                            )) ?></small>
+                        <?php endif; ?>
+                    <?php else: ?>
+                        <input class="admin__control-text" name="sku" required maxlength="64"
+                               value="<?= $escaper->escapeHtmlAttr($values['sku'] ?? '') ?>">
+                    <?php endif; ?>
+                </label>
+                <label><?= $escaper->escapeHtml(__('Market')) ?>
+                    <select class="admin__control-select" name="country" required>
+                        <?php foreach ($block->markets() as $market): ?>
+                            <?php if ($market['value'] !== ''): ?>
+                                <option value="<?= $escaper->escapeHtmlAttr($market['value']) ?>"
+                                    <?= ($values['country'] ?? '') === $market['value'] ? 'selected' : '' ?>>
+                                    <?= $escaper->escapeHtml($market['label']) ?>
+                                </option>
+                            <?php endif; ?>
+                        <?php endforeach; ?>
+                    </select>
+                </label>
+                <label><?= $escaper->escapeHtml(__('Quantities')) ?>
+                    <input class="admin__control-text" name="quantities" required maxlength="30"
+                           value="<?= $escaper->escapeHtmlAttr($values['quantities']) ?>">
+                    <small><?= $escaper->escapeHtml(__('Up to four whole numbers separated by commas.')) ?></small>
+                </label>
+                <label><?= $escaper->escapeHtml(__('Currency (optional)')) ?>
+                    <input class="admin__control-text" name="currency" maxlength="3"
+                           placeholder="<?= $escaper->escapeHtmlAttr(__('Store base currency')) ?>"
+                           value="<?= $escaper->escapeHtmlAttr($values['currency'] ?? '') ?>">
+                </label>
+                <label><?= $escaper->escapeHtml(__('Coupon (optional)')) ?>
+                    <input class="admin__control-text" name="coupon" autocomplete="off" maxlength="255">
+                    <small><?= $escaper->escapeHtml(__('Test both ways. Enter the code each time.')) ?></small>
+                </label>
+                <label><?= $escaper->escapeHtml(__('Reduction start in UTC (optional)')) ?>
+                    <input class="admin__control-text" name="start" placeholder="2026-11-27T09:00:00Z"
+                           value="<?= $escaper->escapeHtmlAttr($values['start'] ?? '') ?>">
+                    <small><?= $escaper->escapeHtml(__('Check prior prices for one unit.')) ?></small>
+                </label>
+            </div>
+            <fieldset class="kk-compare-groups">
+                <legend><?= $escaper->escapeHtml(__('Customer groups (choose up to six)')) ?></legend>
+                <?php foreach ($groups as $id => $name): ?>
+                    <label>
+                        <input type="checkbox" name="groups[]" value="<?= (int)$id ?>"
+                               <?= in_array((string)$id, $values['groups'], true) ? 'checked' : '' ?>>
+                        <?= $escaper->escapeHtml($block->groupLabel((int)$id)) ?>
+                    </label>
+                <?php endforeach; ?>
+            </fieldset>
+            <button class="action-primary" type="submit"><?= $escaper->escapeHtml(__('Compare prices')) ?></button>
+        </fieldset>
+    </form>
+    <?php if ($report): ?>
+        <section id="quote-results" aria-labelledby="quote-title">
+            <h2 id="quote-title"><?= $escaper->escapeHtml(__(
+                '%1 · %2 of %3 quotes verified',
+                $values['sku'],
+                $report['matched'],
+                count($report['rows'])
+            )) ?></h2>
+            <p><?= $escaper->escapeHtml(__('Quote currency %1', $report['currency'] ?: '—')) ?></p>
+            <p><?= $escaper->escapeHtml(__(
+                'Gross prices include the cart discount. The prior low uses reviewed single-unit evidence. '
+                . 'These results do not publish a campaign.'
+            )) ?></p>
+            <div class="kk-compare-scroll" tabindex="0" role="region" aria-labelledby="quote-title">
+                <table class="data-grid">
+                    <thead>
+                    <tr>
+                        <?php foreach ($headings as $title): ?>
+                            <th class="data-grid-th" scope="col"><?= $escaper->escapeHtml($title) ?></th>
+                        <?php endforeach; ?>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <?php foreach ($report['rows'] as $row): ?>
+                        <tr>
+                            <td><?= $escaper->escapeHtml($block->groupLabel($row['customer_group_id'])) ?></td>
+                            <td><?= (int)$row['quantity'] ?></td>
+                            <td>
+                                <?= $escaper->escapeHtml($row['coupon_requested'] ? __('With code') : __('None')) ?>
+                            </td>
+                            <td><?= $escaper->escapeHtml(implode(', ', $row['rule_ids']) ?: '—') ?></td>
+                            <?php foreach (['discount_amount', 'gross_line_total', 'gross_unit_price'] as $key): ?>
+                                <td class="kk-amount"><?= $escaper->escapeHtml($block->amount($row[$key])) ?></td>
+                            <?php endforeach; ?>
+                            <td class="kk-amount">
+                                <?= $escaper->escapeHtml($block->amount($row['check']['prior_price'] ?? null)) ?>
+                            </td>
+                            <td>
+                                <strong><?= $escaper->escapeHtml($block->resultLabel($row)) ?></strong>
+                                <?php if (isset($row['check']['gap_from_utc'])): ?>
+                                    <small><?= $escaper->escapeHtml(__(
+                                        '%1 to %2 UTC',
+                                        $row['check']['gap_from_utc'],
+                                        $row['check']['gap_until_utc']
+                                    )) ?></small>
+                                <?php endif; ?>
+                            </td>
+                        </tr>
+                    <?php endforeach; ?>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+        <?php if ($report['observations']): ?>
+            <?= $block->getChildBlock('observations')->setData('points', $report['observations'])->toHtml() ?>
+        <?php endif; ?>
+    <?php endif; ?>
+</div>

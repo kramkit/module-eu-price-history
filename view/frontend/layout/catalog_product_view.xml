@@ -1,0 +1,10 @@
+<?xml version="1.0"?>
+<page xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="urn:magento:framework:View/Layout/etc/page_configuration.xsd">
+    <body>
+        <referenceBlock name="kramkit.eu.price.history.runtime">
+            <block class="Magento\Framework\View\Element\Template" name="kramkit.eu.price.history.shopper.chart"
+                   as="shopper_chart" template="KramKit_EuPriceHistory::offer/chart.phtml"
+                   ifconfig="kramkit_eu_price_history/general/shopper_chart"/>
+        </referenceBlock>
+    </body>
+</page>

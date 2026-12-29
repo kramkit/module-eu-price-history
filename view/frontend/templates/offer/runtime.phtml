@@ -1,0 +1,22 @@
+<?php
+/** @var \KramKit\EuPriceHistory\Block\Surface\Runtime $block */
+/** @var \Magento\Framework\Escaper $escaper */
+[$storeCode, $currency, $locale] = $block->scope();
+$productChart = $block->getChildHtml('shopper_chart');
+$listingChart = $block->listingChartEnabled();
+$chart = $productChart ?: ($listingChart ? $block->getChildHtml('listing_chart') : '');
+?>
+<span hidden
+      data-kramkit-price-endpoint="<?= $escaper->escapeUrl($block->getUrl(
+          'kramkit_price_history_offer/offer/index',
+          ['_nosid' => true]
+      )) ?>"
+      data-store="<?= $escaper->escapeHtmlAttr($storeCode) ?>"
+      data-currency="<?= $escaper->escapeHtmlAttr($currency) ?>"
+      data-locale="<?= $escaper->escapeHtmlAttr($locale) ?>"
+      data-product-chart="<?= $productChart !== '' ? '1' : '0' ?>"
+      data-listing-chart="<?= $listingChart ? '1' : '0' ?>"></span>
+<?= /* @noEscape */ $chart ?>
+<script defer src="<?= $escaper->escapeUrl(
+    $block->getViewFileUrl('KramKit_EuPriceHistory::js/price-history.js')
+) ?>"></script>

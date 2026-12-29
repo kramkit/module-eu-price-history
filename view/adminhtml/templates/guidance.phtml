@@ -1,0 +1,44 @@
+<?php
+/** @var \Magento\Backend\Block\Template $block */
+/** @var \Magento\Framework\Escaper $escaper */
+$guidance = $block->getData('guidance');
+$currency = $block->getData('currency');
+?>
+<?php if ($guidance): ?>
+    <section class="kramkit-review-guidance" aria-labelledby="kramkit-review-guidance-title">
+        <h3 id="kramkit-review-guidance-title"><?= $escaper->escapeHtml(__('Options to recheck')) ?></h3>
+        <ul>
+            <?php if ($guidance['current_claim'] !== null): ?>
+                <li><?= $escaper->escapeHtml(__(
+                    'Keep the gross offer at %1 %2 and enter %3% as the advertised discount.',
+                    $guidance['offer'],
+                    $currency,
+                    $guidance['current_claim']
+                )) ?></li>
+            <?php else: ?>
+                <li><?= $escaper->escapeHtml(__('Remove the percentage claim if you keep the proposed offer.')) ?></li>
+            <?php endif; ?>
+            <?php if ($guidance['price_ceiling'] !== null): ?>
+                <li><?= $escaper->escapeHtml(__(
+                    'To keep %1%, the highest gross unit price to recheck is %2 %3.',
+                    $guidance['claim'],
+                    $guidance['price_ceiling'],
+                    $currency
+                )) ?></li>
+            <?php elseif ($guidance['reason'] === 'zero_reference'): ?>
+                <li><?= $escaper->escapeHtml(__(
+                    'A zero reference price cannot support a percentage reduction.'
+                )) ?></li>
+            <?php elseif ($guidance['reason'] === 'precision'): ?>
+                <li><?= $escaper->escapeHtml(__(
+                    'The reference price cannot yield exactly %1% at four decimal places. '
+                    . 'Choose a different claim.',
+                    $guidance['claim']
+                )) ?></li>
+            <?php endif; ?>
+        </ul>
+        <p><?= $escaper->escapeHtml(__(
+            'Run the check again with your chosen inputs and verify the payable price in a cart for the selected group.'
+        )) ?></p>
+    </section>
+<?php endif; ?>

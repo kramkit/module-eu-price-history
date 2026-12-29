@@ -1,0 +1,60 @@
+<?xml version="1.0"?>
+<config xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="urn:magento:module:Magento_Config:etc/system_file.xsd">
+    <system>
+        <tab id="kramkit" translate="label" sortOrder="510"><label>KramKit</label></tab>
+        <section id="kramkit_eu_price_history" translate="label" sortOrder="165" showInDefault="1" showInWebsite="1" showInStore="1">
+            <label>EU Price History</label>
+            <tab>kramkit</tab>
+            <resource>KramKit_EuPriceHistory::config</resource>
+            <group id="general" translate="label" sortOrder="10" showInDefault="1" showInWebsite="1" showInStore="1">
+                <label>Public Selling Prices</label>
+                <field id="market" translate="label comment" type="select" sortOrder="2" showInDefault="1" showInWebsite="1" showInStore="1">
+                    <label>Public Tax Destination</label>
+                    <source_model>KramKit\EuPriceHistory\Model\Market</source_model>
+                    <comment>Use one destination and one public guest tax treatment per store view.</comment>
+                </field>
+                <field id="display" translate="label comment" type="select" sortOrder="3" showInDefault="1" showInWebsite="1" showInStore="1">
+                    <label>Show Approved Campaigns</label>
+                    <source_model>Magento\Config\Model\Config\Source\Yesno</source_model>
+                    <comment>Enable after reviewing campaign disclosures and other price labels on the storefront.</comment>
+                </field>
+                <field id="gross_attested" translate="label comment" type="select" sortOrder="4" showInDefault="1" showInWebsite="1" showInStore="1">
+                    <label>Confirm Public Gross Index Prices</label>
+                    <source_model>Magento\Config\Model\Config\Source\Yesno</source_model>
+                    <comment>Confirm that guest catalog prices include tax. Verify quantity-one tiers, cart discounts, VAT and customer visibility before enabling.</comment>
+                </field>
+                <field id="shopper_chart" translate="label comment" type="select" sortOrder="5" showInDefault="1" showInWebsite="1" showInStore="1">
+                    <label>Show 30-Day Price History on Product Pages</label>
+                    <source_model>Magento\Config\Model\Config\Source\Yesno</source_model>
+                    <comment>Include a shopper chart in eligible campaigns submitted while enabled. Show Approved Campaigns must also be enabled for shoppers to see it.</comment>
+                </field>
+                <field id="listing_chart" translate="label comment" type="select" sortOrder="6" showInDefault="0" showInWebsite="0" showInStore="1">
+                    <label>Show 30-Day Price History on Product Listings</label>
+                    <source_model>Magento\Config\Model\Config\Source\Yesno</source_model>
+                    <comment>Offer the history on eligible simple product cards. Requires Show Approved Campaigns and Show 30-Day Price History on Product Pages. Shoppers load the chart when they open it.</comment>
+                </field>
+                <field id="group_display" translate="label comment" type="select" sortOrder="7" showInDefault="0" showInWebsite="0" showInStore="1">
+                    <label>Show Approved Signed-in Group Offers</label>
+                    <source_model>Magento\Config\Model\Config\Source\Yesno</source_model>
+                    <comment>Requires Show Approved Campaigns. Use an exact simple or configurable child SKU with separate history for each group. Membership and price are checked before display.</comment>
+                </field>
+                <field id="observe_groups" translate="label comment" type="multiselect" sortOrder="8" showInDefault="0" showInWebsite="0" showInStore="1" canRestore="1">
+                    <label>Observe Hourly Group Index Prices</label>
+                    <source_model>Magento\Customer\Model\Config\Source\Group\Multiselect</source_model>
+                    <can_be_empty>1</can_be_empty>
+                    <comment>Record the first price each UTC day and changes for selected groups. These diagnostics exclude cart discounts and cannot fill gaps in reviewed history.</comment>
+                </field>
+                <field id="observe_reindex" translate="label comment" type="select" sortOrder="9" showInDefault="0" showInWebsite="0" showInStore="1">
+                    <label>Observe Group Prices After Reindexing</label>
+                    <source_model>Magento\Config\Model\Config\Source\Yesno</source_model>
+                    <comment>Check the groups selected above after price index updates. Measure indexing time in a test store before enabling. These observations cannot authorize a reduction.</comment>
+                </field>
+                <field id="capture" translate="label comment" type="select" sortOrder="10" showInDefault="1" showInWebsite="1" showInStore="1">
+                    <label>Reconcile Guest Prices Every Minute</label>
+                    <source_model>Magento\Config\Model\Config\Source\Yesno</source_model>
+                    <comment>Collect guest observations and reconcile eligible public prices when attested.</comment>
+                </field>
+            </group>
+        </section>
+    </system>
+</config>
