@@ -1,5 +1,7 @@
 # KramKit EU Price History
 
+> [Guided demo](https://kramkit.com/extensions/eu-price-history/#demo) · [Screenshots](https://kramkit.com/extensions/eu-price-history/#extension-screenshots-title) · [Installation](https://kramkit.com/extensions/eu-price-history/#installation) · [Check compatibility](https://kramkit.com/tools/compatibility/) · [Request a free assessment](https://kramkit.com/assessment/?service=install&module=eu-price-history)
+
 **1.5.0** · Magento Open Source · [Release notes](CHANGELOG.md) · [Recovery guide](docs/Operations.md)
 
 Check a proposed reduction against the public gross prices that applied before the sale. Identify the interval that sets the reference, find gaps, submit the decision for independent review and show the approved saving when the shopper's offer still matches.
